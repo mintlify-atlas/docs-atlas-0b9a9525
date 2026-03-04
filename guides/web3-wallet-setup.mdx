@@ -1,0 +1,537 @@
+---
+title: Web3 Wallet Setup
+description: Integrate blockchain functionality into your G3Engine game with one-click wallet connection and Web3 nodes
+---
+
+# Web3 Wallet Setup
+
+G3Engine makes it effortless to add Web3 functionality to your games. Enable wallet connections, token launches, NFT minting, and blockchain interactions without writing smart contracts.
+
+## Why Web3 in Games?
+
+Add blockchain features to:
+- **Launch tokens** on Pump.fun bonding curves for in-game economies
+- **Mint NFTs** for collectibles, achievements, or unique items
+- **Token-gate content** (require token holdings to access areas)
+- **Reward players** with crypto for completing challenges
+- **Enable tipping** so players can support creators
+- **Create on-chain leaderboards** with permanent records
+
+## Enabling Web3
+
+<Steps>
+
+### Toggle Web3 Mode
+
+1. Open your project in the G3Engine editor
+2. Locate the **Web3 toggle** in the Top Bar (next to Play/Stop)
+3. Click the toggle to enable Web3
+4. The Web3 Panel opens on the right side
+
+```json
+{
+  "web3Enabled": true
+}
+```
+
+<Note>
+Enabling Web3 is optional. Games work perfectly without blockchain features. Only enable if you want token/NFT functionality.
+</Note>
+
+### Understanding the Web3 Panel
+
+When Web3 is enabled, the Right Panel gains four tabs:
+
+**🪙 Tokens Tab:**
+- Launch new tokens on Pump.fun
+- View your created tokens
+- See token balances and prices
+
+**🎨 NFTs Tab:**
+- Mint game NFTs
+- Add NFT gates to scenes
+- View minted NFTs
+
+**💰 Economy Tab:**
+- Configure reward tokens
+- Set tokens-per-level-complete
+- Enable tip jar for players to support you
+
+**⚙️ Settings Tab:**
+- Switch between Devnet (testing) and Mainnet (real money)
+- View wallet address and balance
+- See transaction history
+
+### Connect a Wallet
+
+To use Web3 features:
+
+1. Click **Connect Wallet** in the Web3 Panel
+2. Choose your wallet provider:
+   - **Phantom** (recommended for Solana)
+   - **Backpack**
+   - **Solflare**
+   - Any Solana wallet
+
+3. Approve the connection in your wallet extension
+4. Your wallet address and SOL balance appear in Settings tab
+
+<Tip>
+**First time with Web3?**
+
+Start on **Devnet** (test network) to experiment without real money:
+1. Go to Settings tab
+2. Select "Devnet"
+3. Get free test SOL from a [Solana faucet](https://faucet.solana.com/)
+</Tip>
+
+</Steps>
+
+## Launching a Token on Pump.fun
+
+Pump.fun is a bonding curve platform where anyone can launch a token in seconds.
+
+<Steps>
+
+### Launch Your Game Token
+
+1. Switch to the **🪙 Tokens** tab in the Web3 Panel
+2. Click **🚀 Launch Token on Pump.fun**
+3. Fill out the token details:
+
+```json
+{
+  "name": "My Game Coin",
+  "symbol": "GAME",
+  "imageUri": "https://example.com/token-icon.png",
+  "description": "The official currency of My Awesome Game"
+}
+```
+
+**Fields:**
+- **Name**: Full token name (e.g., "My Game Coin")
+- **Symbol**: Ticker (3-5 letters, e.g., "GAME")
+- **Image URI**: Link to your token logo (PNG/JPG, recommended 512×512px)
+- **Description**: What your token is for
+
+4. Click **Launch**
+5. Approve the transaction in your wallet
+6. Wait 10-30 seconds for confirmation
+7. Your token appears in the Tokens list!
+
+### What Happens Under the Hood
+
+G3Engine:
+1. Calls the Pump.fun SDK to create a bonding curve
+2. Mints your token on Solana
+3. Stores the token mint address
+4. Makes it available in your game via Web3 nodes
+
+You receive:
+- **Token Mint Address** (the token's unique ID on Solana)
+- **Initial supply** of tokens
+- **Bonding curve** where players can buy/sell
+
+### View Your Token
+
+In the Tokens tab:
+
+```
+┌─────────────────────────────────┐
+│ 🪙 GAME                         │
+│ My Game Coin                    │
+│ Balance: 1,000,000              │
+│ Price: 0.00001 SOL              │
+└─────────────────────────────────┘
+```
+
+Click the token to:
+- Copy mint address
+- View on Solscan
+- See bonding curve chart
+
+</Steps>
+
+## Using Web3 Nodes in Visual Scripting
+
+Once Web3 is enabled, **Web3 nodes** (purple) appear in the Node Editor.
+
+<Steps>
+
+### Reward Players with Tokens
+
+**Use Case:** Give players 10 tokens when they complete a level.
+
+**Nodes:**
+1. **On Collision** (player reaches goal)
+2. **🎁 Reward Player** (Web3 node)
+
+**Setup:**
+```
+[On Collision (Goal)]
+   │
+   └──→ [Reward Player]
+          Token Mint: [Your token mint address]
+          Amount: 10
+```
+
+When the player collides with the goal object:
+1. The Reward Player node executes
+2. 10 tokens transfer to the player's wallet
+3. Transaction appears in Settings → Recent Transactions
+
+### Token-Gate Content
+
+**Use Case:** Only let players enter a VIP room if they hold 100+ tokens.
+
+**Nodes:**
+1. **On Collision** (player touches door)
+2. **🔐 Token Gate** (Web3 node)
+3. **Set Visible** (show hidden room)
+
+**Setup:**
+```
+[On Collision (VIP Door)]
+   │
+   └──→ [Token Gate]
+          Token Mint: [Your token]
+          Min Balance: 100
+          │
+          ├─ Has Access ──→ [Set Visible (Room, true)]
+          │
+          └─ No Access ──→ [Print String ("Need 100 tokens!")]
+```
+
+The Token Gate node:
+- Checks the player's wallet
+- Compares token balance to Min Balance
+- Executes "Has Access" if balance ≥ 100
+- Executes "No Access" if balance < 100
+
+### Dynamic Token Pricing
+
+**Use Case:** Display current token price in-game.
+
+**Nodes:**
+1. **Event Tick**
+2. **📊 Get Token Price** (Web3 node)
+3. **Print String** (display price)
+
+**Setup:**
+```
+[Event Tick]
+   │
+   └──→ [Get Token Price]
+          Token Mint: [Your token]
+          │
+          └─ Price (SOL) ──→ [Print String ("Price: X SOL")]
+```
+
+The price updates every frame from the Pump.fun bonding curve.
+
+</Steps>
+
+## Minting NFTs
+
+<Steps>
+
+### Mint a Game NFT
+
+1. Switch to the **🎨 NFTs** tab
+2. Click **🎨 Mint Game NFT**
+3. Configure the NFT:
+
+```json
+{
+  "name": "Victory Badge",
+  "imageUri": "https://example.com/badge.png",
+  "attributes": {
+    "rarity": "legendary",
+    "level": "10",
+    "score": "9999"
+  }
+}
+```
+
+4. Click **Mint**
+5. Approve in your wallet
+6. NFT appears in your NFTs list
+
+### Use NFT Nodes
+
+**🎨 Mint NFT Node** (in visual scripting):
+
+```
+[On Level Complete]
+   │
+   └──→ [Mint NFT]
+          Name: "Level 1 Complete"
+          Image URI: "..."
+          Attributes: {level: "1"}
+          │
+          └─ Mint Address ──→ [Print String ("NFT minted!")]
+```
+
+Mints an NFT directly to the player's wallet when they complete a level.
+
+**NFT Gate:**
+
+Similar to Token Gate, but checks for NFT ownership:
+
+```
+[On Collision (Secret Door)]
+   │
+   └──→ [NFT Gate]
+          Collection: [NFT collection address]
+          │
+          ├─ Has NFT ──→ [Open Door]
+          └─ No NFT ──→ [Show Message]
+```
+
+</Steps>
+
+## Configuring In-Game Economy
+
+<Steps>
+
+### Automatic Rewards
+
+1. Go to **💰 Economy** tab
+2. Select **Reward Token** from your created tokens
+3. Set **Tokens per Level Complete** (e.g., 10)
+4. Players automatically receive tokens when they finish levels
+
+```json
+{
+  "economy": {
+    "rewardTokenMint": "YourTokenMintAddress",
+    "rewardPerLevel": 10,
+    "tipJarEnabled": true
+  }
+}
+```
+
+### Enable Tip Jar
+
+1. In Economy tab, toggle **Tip Jar** on
+2. A "Tip Creator" button appears in your published game
+3. Players can send SOL directly to your wallet
+4. Great for supporting game creators!
+
+</Steps>
+
+## Web3 Node Reference
+
+### Token Operations
+
+**🚀 Launch Token (Pump.fun)**
+- Creates a new token on the bonding curve
+- Inputs: name, symbol, imageUri
+- Outputs: tokenMint, txHash
+
+**💰 Buy Token (Pump.fun)**
+- Buy tokens from the bonding curve
+- Inputs: tokenMint, solAmount, slippage
+- Outputs: tokensReceived, txHash
+
+**💸 Sell Token (Pump.fun)**
+- Sell tokens to the bonding curve
+- Inputs: tokenMint, tokenAmount, slippage
+- Outputs: solReceived, txHash
+
+**🎁 Reward Player**
+- Send tokens to the connected wallet
+- Inputs: tokenMint, amount
+- Outputs: txHash
+
+**💎 Check Balance**
+- Get token balance for connected wallet
+- Inputs: tokenMint
+- Outputs: balance (float)
+
+**🔐 Token Gate**
+- Check if wallet has minimum token balance
+- Inputs: tokenMint, minBalance
+- Outputs: exec-pass (has access), exec-fail (no access), balance
+
+**📊 Get Token Price**
+- Query current price from bonding curve
+- Inputs: tokenMint
+- Outputs: priceInSol, marketCap
+
+### NFT Operations
+
+**🎨 Mint NFT**
+- Create an NFT and send to wallet
+- Inputs: name, imageUri, attributes
+- Outputs: mintAddress, txHash
+
+### Solana Operations
+
+**⬡ Send SOL**
+- Transfer SOL to another wallet
+- Inputs: recipient, amount
+- Outputs: txHash
+
+**🏦 Airdrop Tokens**
+- Send tokens to a specific address
+- Inputs: tokenMint, recipient, amount
+- Outputs: txHash
+
+## Testing on Devnet
+
+<Steps>
+
+### Switch to Devnet
+
+1. Go to **⚙️ Settings** tab
+2. Click **🧪 Devnet**
+3. Your wallet switches to test network
+
+### Get Test SOL
+
+1. Copy your wallet address from Settings
+2. Visit [Solana Faucet](https://faucet.solana.com/)
+3. Paste your address
+4. Request 1-2 SOL (test tokens, no value)
+5. Wait 10-30 seconds for confirmation
+6. Your balance updates in Settings
+
+### Test Your Web3 Features
+
+1. Launch a test token on Devnet
+2. Mint test NFTs
+3. Test all Web3 nodes
+4. Verify transactions in Settings → Recent Transactions
+5. Check on [Solscan (Devnet)](https://solscan.io/?cluster=devnet)
+
+### Switch to Mainnet
+
+When ready for real money:
+
+1. Go to Settings
+2. Click **🌐 Mainnet**
+3. Ensure you have real SOL in your wallet
+4. Repeat token launch (this costs real SOL!)
+5. Update your nodes with the new mainnet token mint address
+
+<Warning>
+**Mainnet costs real money!** 
+
+Always test thoroughly on Devnet before deploying to Mainnet. Transactions on Mainnet cannot be reversed.
+</Warning>
+
+</Steps>
+
+## Published Game Wallet UI
+
+When you publish a Web3-enabled game:
+
+1. A **Connect Wallet** button automatically appears in the game UI
+2. Players connect their Solana wallet (Phantom, Backpack, etc.)
+3. Web3 nodes execute transactions using the player's wallet
+4. Transaction confirmations appear as notifications
+5. The player must approve each transaction in their wallet extension
+
+**Player Experience:**
+```
+Game loads → [Connect Wallet] button appears
+           → Player clicks and approves
+           → Wallet connected
+           → Web3 features now work
+           → Player completes level
+           → Wallet prompt: "Approve reward of 10 GAME tokens?"
+           → Player approves
+           → Tokens sent to wallet
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+
+<Card title="Start on Devnet" icon="flask">
+Always develop and test on Devnet. Only switch to Mainnet when your game is fully tested.
+</Card>
+
+<Card title="Clear Token Info" icon="info">
+Explain to players what tokens/NFTs they'll earn and why. Add in-game tooltips.
+</Card>
+
+<Card title="Reasonable Rewards" icon="coins">
+Don't give away too many tokens too quickly. Balance your in-game economy.
+</Card>
+
+<Card title="Transaction Feedback" icon="bell">
+Use Print String or UI elements to confirm when tokens are sent or gates are checked.
+</Card>
+
+</CardGroup>
+
+## Common Issues
+
+<AccordionGroup>
+
+<Accordion title="Wallet won't connect">
+Check that:
+- You have a Solana wallet extension installed (Phantom recommended)
+- You're on the correct network (Devnet vs Mainnet)
+- The wallet extension is unlocked
+- You've approved the connection request
+</Accordion>
+
+<Accordion title="Token launch fails">
+Verify:
+- You have enough SOL for transaction fees (~0.01 SOL)
+- You're on the correct network
+- Token symbol is 3-5 characters
+- Image URI is a valid URL
+</Accordion>
+
+<Accordion title="Token Gate always fails">
+Check:
+- Token mint address is correct (copy from Tokens tab)
+- Player's wallet is connected
+- Player actually owns the tokens (check on Solscan)
+- Min Balance is set correctly
+</Accordion>
+
+<Accordion title="Transactions pending forever">
+Solana congestion can delay transactions. Wait 1-2 minutes. Check:
+- Transaction signature in Settings → Recent Transactions
+- Status on Solscan
+- Network status at [Solana Status](https://status.solana.com/)
+</Accordion>
+
+</AccordionGroup>
+
+## Example: Complete Web3 Game Economy
+
+```
+Game: Platformer with token economy
+
+1. Launch token "JUMP" on Pump.fun
+2. Set Economy:
+   - Reward Token: JUMP
+   - Per Level: 10 JUMP
+   - Tip Jar: Enabled
+
+3. Level 1: Tutorial (free)
+   On Complete → Reward 10 JUMP
+
+4. Level 2: Standard
+   On Complete → Reward 10 JUMP
+
+5. VIP Level: Token-Gated
+   Entry Requirement: 100 JUMP
+   On Complete → Reward 50 JUMP + Mint NFT
+
+6. Secret Level: NFT-Gated
+   Entry Requirement: Victory NFT from VIP Level
+   On Complete → Reward 100 JUMP
+```
+
+## Next Steps
+
+- [Publishing Games](/guides/publishing-games) - Deploy your Web3 game to social platforms
+- [Adding Interactivity](/guides/adding-interactivity) - Master all visual scripting nodes
+- [Creating Your First Game](/guides/creating-your-first-game) - Review the basics

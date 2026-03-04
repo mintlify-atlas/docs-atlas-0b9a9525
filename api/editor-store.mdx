@@ -1,0 +1,464 @@
+---
+title: 'Editor Store'
+description: 'Zustand-based state management for the G3Engine editor'
+icon: 'database'
+---
+
+## Overview
+
+The Editor Store is a Zustand-based state management solution that powers the G3Engine editor. It manages the scene graph, object transformations, editor modes, and history (undo/redo) functionality.
+
+## Types
+
+### ObjectType
+
+```typescript
+type ObjectType = 'box' | 'sphere' | 'cylinder' | 'plane' | 'cone' | 'torus' | 'pointLight' | 'directionalLight' | 'ambientLight' | 'camera'
+```
+
+### Vec3
+
+```typescript
+interface Vec3 {
+    x: number;
+    y: number;
+    z: number;
+}
+```
+
+### MaterialProps
+
+```typescript
+interface MaterialProps {
+    color: string;
+    roughness: number;
+    metalness: number;
+    emissive?: string;
+    emissiveIntensity?: number;
+    opacity?: number;
+    transparent?: boolean;
+}
+```
+
+### SceneObject
+
+```typescript
+interface SceneObject {
+    id: string;
+    name: string;
+    type: ObjectType;
+    position: Vec3;
+    rotation: Vec3;
+    scale: Vec3;
+    material: MaterialProps;
+    visible: boolean;
+    lightIntensity?: number;
+    lightColor?: string;
+}
+```
+
+### TransformMode
+
+```typescript
+type TransformMode = 'translate' | 'rotate' | 'scale'
+```
+
+## Store Hook
+
+### useEditorStore
+
+```typescript
+const useEditorStore = create<EditorState>((set, get) => ({...}))
+```
+
+The main store hook that provides access to the editor state and actions.
+
+## State Properties
+
+<ResponseField name="objects" type="SceneObject[]">
+  Array of all scene objects in the current scene
+</ResponseField>
+
+<ResponseField name="selectedObjectId" type="string | null">
+  ID of the currently selected object, or null if no selection
+</ResponseField>
+
+<ResponseField name="isPlaying" type="boolean">
+  Whether the scene is in play mode
+</ResponseField>
+
+<ResponseField name="transformMode" type="TransformMode">
+  Current transform gizmo mode: 'translate', 'rotate', or 'scale'
+</ResponseField>
+
+<ResponseField name="web3Enabled" type="boolean">
+  Whether Web3 features are enabled in the editor
+</ResponseField>
+
+<ResponseField name="history" type="HistoryEntry[]">
+  Array of history snapshots for undo/redo functionality
+</ResponseField>
+
+<ResponseField name="historyIndex" type="number">
+  Current position in the history array
+</ResponseField>
+
+## Object CRUD Actions
+
+### addObject
+
+```typescript
+addObject(type: ObjectType): void
+```
+
+Adds a new object to the scene with default properties.
+
+<ParamField path="type" type="ObjectType" required>
+  The type of object to create
+</ParamField>
+
+**Example:**
+
+```typescript
+import { useEditorStore } from '@/store/editorStore';
+
+const { addObject } = useEditorStore();
+addObject('box'); // Adds a new cube to the scene
+```
+
+### removeObject
+
+```typescript
+removeObject(id: string): void
+```
+
+Removes an object from the scene by its ID.
+
+<ParamField path="id" type="string" required>
+  The ID of the object to remove
+</ParamField>
+
+**Example:**
+
+```typescript
+const { removeObject } = useEditorStore();
+removeObject('obj-123');
+```
+
+### duplicateObject
+
+```typescript
+duplicateObject(id: string): void
+```
+
+Creates a copy of an existing object, offset by 1 unit on the X axis.
+
+<ParamField path="id" type="string" required>
+  The ID of the object to duplicate
+</ParamField>
+
+**Example:**
+
+```typescript
+const { duplicateObject } = useEditorStore();
+duplicateObject('obj-123'); // Creates "Object Copy" at position + 1 on X
+```
+
+### selectObject
+
+```typescript
+selectObject(id: string | null): void
+```
+
+Selects an object in the scene or clears selection if null.
+
+<ParamField path="id" type="string | null" required>
+  The ID of the object to select, or null to clear selection
+</ParamField>
+
+**Example:**
+
+```typescript
+const { selectObject } = useEditorStore();
+selectObject('obj-123');
+selectObject(null); // Clear selection
+```
+
+## Transform Actions
+
+### updateTransform
+
+```typescript
+updateTransform(id: string, field: 'position' | 'rotation' | 'scale', value: Vec3): void
+```
+
+Updates the position, rotation, or scale of an object.
+
+<ParamField path="id" type="string" required>
+  The ID of the object to transform
+</ParamField>
+
+<ParamField path="field" type="'position' | 'rotation' | 'scale'" required>
+  The transform property to update
+</ParamField>
+
+<ParamField path="value" type="Vec3" required>
+  The new transform value
+</ParamField>
+
+**Example:**
+
+```typescript
+const { updateTransform } = useEditorStore();
+updateTransform('obj-123', 'position', { x: 0, y: 2, z: 0 });
+```
+
+### updateMaterial
+
+```typescript
+updateMaterial(id: string, material: Partial<MaterialProps>): void
+```
+
+Updates material properties of an object.
+
+<ParamField path="id" type="string" required>
+  The ID of the object
+</ParamField>
+
+<ParamField path="material" type="Partial<MaterialProps>" required>
+  Partial material properties to merge
+</ParamField>
+
+**Example:**
+
+```typescript
+const { updateMaterial } = useEditorStore();
+updateMaterial('obj-123', { color: '#ff0000', metalness: 0.8 });
+```
+
+### setTransformMode
+
+```typescript
+setTransformMode(mode: TransformMode): void
+```
+
+Sets the active transform gizmo mode.
+
+<ParamField path="mode" type="TransformMode" required>
+  The transform mode to activate
+</ParamField>
+
+**Example:**
+
+```typescript
+const { setTransformMode } = useEditorStore();
+setTransformMode('rotate');
+```
+
+### renameObject
+
+```typescript
+renameObject(id: string, name: string): void
+```
+
+Renames an object in the scene.
+
+<ParamField path="id" type="string" required>
+  The ID of the object to rename
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  The new name for the object
+</ParamField>
+
+**Example:**
+
+```typescript
+const { renameObject } = useEditorStore();
+renameObject('obj-123', 'Hero Character');
+```
+
+## Editor Actions
+
+### togglePlay
+
+```typescript
+togglePlay(): void
+```
+
+Toggles between edit mode and play mode. Clears selection when entering play mode.
+
+**Example:**
+
+```typescript
+const { togglePlay, isPlaying } = useEditorStore();
+togglePlay(); // Switches to play mode
+```
+
+### toggleWeb3
+
+```typescript
+toggleWeb3(): void
+```
+
+Toggles Web3 integration features on/off.
+
+**Example:**
+
+```typescript
+const { toggleWeb3, web3Enabled } = useEditorStore();
+toggleWeb3();
+```
+
+## History Actions
+
+### pushHistory
+
+```typescript
+pushHistory(): void
+```
+
+Manually creates a snapshot of the current scene state for undo/redo.
+
+**Example:**
+
+```typescript
+const { pushHistory } = useEditorStore();
+pushHistory(); // Saves current state
+```
+
+### undo
+
+```typescript
+undo(): void
+```
+
+Reverts to the previous state in history.
+
+**Example:**
+
+```typescript
+const { undo } = useEditorStore();
+undo();
+```
+
+### redo
+
+```typescript
+redo(): void
+```
+
+Reapplies the next state in history after an undo.
+
+**Example:**
+
+```typescript
+const { redo } = useEditorStore();
+redo();
+```
+
+## Serialization Actions
+
+### exportScene
+
+```typescript
+exportScene(): string
+```
+
+Exports the current scene to a JSON string.
+
+<ResponseField name="return" type="string">
+  JSON string containing scene version and objects array
+</ResponseField>
+
+**Example:**
+
+```typescript
+const { exportScene } = useEditorStore();
+const json = exportScene();
+console.log(json);
+// {"version": 1, "objects": [...]}
+```
+
+### importScene
+
+```typescript
+importScene(json: string): void
+```
+
+Imports a scene from JSON, replacing the current scene.
+
+<ParamField path="json" type="string" required>
+  JSON string containing scene data with version and objects array
+</ParamField>
+
+**Example:**
+
+```typescript
+const { importScene } = useEditorStore();
+const sceneData = '{"version": 1, "objects": [...]}';
+importScene(sceneData);
+```
+
+## Usage Patterns
+
+### Reading State
+
+```typescript
+function SceneHierarchy() {
+  const objects = useEditorStore((state) => state.objects);
+  const selectedId = useEditorStore((state) => state.selectedObjectId);
+  
+  return (
+    <div>
+      {objects.map(obj => (
+        <div key={obj.id} className={obj.id === selectedId ? 'selected' : ''}>
+          {obj.name}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Calling Actions
+
+```typescript
+function AddObjectButton() {
+  const addObject = useEditorStore((state) => state.addObject);
+  
+  return (
+    <button onClick={() => addObject('sphere')}>
+      Add Sphere
+    </button>
+  );
+}
+```
+
+### Complete CRUD Example
+
+```typescript
+function ObjectEditor() {
+  const { objects, selectedObjectId, selectObject, updateTransform, removeObject } = useEditorStore();
+  
+  const selectedObject = objects.find(obj => obj.id === selectedObjectId);
+  
+  if (!selectedObject) return null;
+  
+  return (
+    <div>
+      <h3>{selectedObject.name}</h3>
+      <input 
+        type="number" 
+        value={selectedObject.position.y}
+        onChange={(e) => updateTransform(
+          selectedObject.id, 
+          'position', 
+          { ...selectedObject.position, y: parseFloat(e.target.value) }
+        )}
+      />
+      <button onClick={() => removeObject(selectedObject.id)}>Delete</button>
+    </div>
+  );
+}
+```

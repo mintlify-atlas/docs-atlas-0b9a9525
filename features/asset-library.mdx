@@ -1,0 +1,514 @@
+---
+title: 'Asset Library'
+description: 'Browse and add 3D primitives, lights, and game objects to your scene'
+icon: 'box-open'
+---
+
+The G3Engine Asset Library provides quick access to primitive 3D shapes, lighting, and essential game objects. Add objects to your scene with a single click or drag-and-drop.
+
+## Overview
+
+The Asset Library is organized into categorized cards showing all available scene objects. Each asset is instantly ready to use with sensible defaults.
+
+<Note>
+All assets are procedurally generated - no external files needed. This keeps your games fast and lightweight.
+</Note>
+
+## Asset Categories
+
+Assets are organized into three main categories:
+
+### Primitives
+
+Basic 3D geometric shapes for building game worlds:
+
+<Tabs>
+  <Tab title="Cube">
+    **Type:** `box`
+    
+    A basic cubic mesh, perfect for:
+    - Buildings and walls
+    - Platforms and obstacles
+    - Collectible items
+    - Placeholder geometry
+    
+    **Default dimensions:** 1×1×1 units
+    
+    ```typescript
+    // From Viewport.tsx:33
+    case 'box': return <boxGeometry args={[1, 1, 1]} />;
+    ```
+  </Tab>
+  <Tab title="Sphere">
+    **Type:** `sphere`
+    
+    Smooth spherical geometry for:
+    - Balls and projectiles
+    - Planets and celestial objects
+    - Character heads
+    - Particle effects
+    
+    **Default radius:** 0.5 units (1.0 diameter)
+    
+    **Segments:** 32×32 for smooth appearance
+    
+    ```typescript
+    case 'sphere': return <sphereGeometry args={[0.5, 32, 32]} />;
+    ```
+  </Tab>
+  <Tab title="Cylinder">
+    **Type:** `cylinder`
+    
+    Cylindrical mesh ideal for:
+    - Pillars and columns
+    - Tree trunks
+    - Barrels and containers
+    - Pipes and tunnels
+    
+    **Default dimensions:** Radius 0.5, Height 1.0
+    
+    **Segments:** 32 radial segments
+    
+    ```typescript
+    case 'cylinder': return <cylinderGeometry args={[0.5, 0.5, 1, 32]} />;
+    ```
+  </Tab>
+  <Tab title="Plane">
+    **Type:** `plane`
+    
+    Flat surface for:
+    - Ground and floors
+    - Walls and ceilings
+    - UI panels
+    - Water surfaces
+    
+    **Default dimensions:** 1×1 units
+    
+    **Special default:** Automatically scaled to 5×5 and rotated for ground plane
+    
+    ```typescript
+    case 'plane': return <planeGeometry args={[1, 1]} />;
+    
+    // Auto-configured for ground (from editorStore.ts:129-131)
+    if (type === 'plane') {
+      base.scale = { x: 5, y: 5, z: 1 };
+      base.rotation = { x: -Math.PI / 2, y: 0, z: 0 };
+    }
+    ```
+  </Tab>
+  <Tab title="Cone">
+    **Type:** `cone`
+    
+    Conical geometry for:
+    - Trees (stylized)
+    - Markers and waypoints
+    - Projectile tips
+    - Decorative elements
+    
+    **Default dimensions:** Radius 0.5, Height 1.0
+    
+    **Segments:** 32 radial segments
+    
+    ```typescript
+    case 'cone': return <coneGeometry args={[0.5, 1, 32]} />;
+    ```
+  </Tab>
+  <Tab title="Torus">
+    **Type:** `torus`
+    
+    Donut-shaped geometry for:
+    - Rings and hoops
+    - Portals
+    - Collectible rings
+    - Decorative elements
+    
+    **Default dimensions:** Main radius 0.4, Tube radius 0.15
+    
+    **Segments:** 16×48 for smooth curves
+    
+    ```typescript
+    case 'torus': return <torusGeometry args={[0.4, 0.15, 16, 48]} />;
+    ```
+  </Tab>
+</Tabs>
+
+### Lights
+
+Illumination sources for scene lighting:
+
+<Tabs>
+  <Tab title="Point Light">
+    **Type:** `pointLight`
+    
+    Omnidirectional light emanating from a point in space.
+    
+    **Use cases:**
+    - Lamps and light bulbs
+    - Candles and torches
+    - Explosions and muzzle flashes
+    - Collectible glow effects
+    
+    **Default properties:**
+    ```typescript
+    {
+      lightIntensity: 1,
+      lightColor: '#ffffff',
+      position: { x: 0, y: 0.5, z: 0 },
+      castShadow: true
+    }
+    ```
+    
+    **Visual helper:** Wireframe sphere (visible in edit mode only)
+  </Tab>
+  <Tab title="Directional Light">
+    **Type:** `directionalLight`
+    
+    Parallel light rays like sunlight or moonlight.
+    
+    **Use cases:**
+    - Sun/moon lighting
+    - Outdoor scene illumination
+    - Dramatic shadows
+    - Time-of-day effects
+    
+    **Default properties:**
+    ```typescript
+    {
+      lightIntensity: 1,
+      lightColor: '#ffffff',
+      position: { x: 0, y: 0.5, z: 0 },
+      castShadow: true
+    }
+    ```
+    
+    **Visual helper:** Wireframe box (visible in edit mode only)
+  </Tab>
+  <Tab title="Ambient Light">
+    **Type:** `ambientLight`
+    
+    Global scene illumination affecting all objects equally.
+    
+    **Use cases:**
+    - Base scene brightness
+    - Fill light to prevent pure blacks
+    - Indoor ambient lighting
+    - Mood setting
+    
+    **Default properties:**
+    ```typescript
+    {
+      lightIntensity: 1,
+      lightColor: '#ffffff'
+    }
+    ```
+    
+    **Note:** No position (affects entire scene), no shadows
+  </Tab>
+</Tabs>
+
+<Note>
+Light helpers (wireframe indicators) are automatically hidden during Play Mode.
+</Note>
+
+### Other
+
+<Tabs>
+  <Tab title="Camera">
+    **Type:** `camera`
+    
+    Camera object for custom viewpoints.
+    
+    **Future feature:** Multiple camera support for:
+    - Cutscenes
+    - Security camera views
+    - Split-screen multiplayer
+    - Replay systems
+    
+    <Warning>
+    Camera objects are currently non-functional. The viewport uses a default perspective camera.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Adding Assets to Scene
+
+There are two ways to add assets:
+
+### Method 1: Click to Add
+
+<Steps>
+  <Step title="Open Asset Library">
+    The asset library is typically in the left panel of the editor.
+  </Step>
+  <Step title="Click Asset Card">
+    Click any asset card. The object is instantly added to the scene at origin (0, 0.5, 0).
+  </Step>
+  <Step title="Object Auto-Selected">
+    The new object is automatically selected with transform gizmo visible.
+  </Step>
+  <Step title="Position Object">
+    Use transform gizmos or inspector panel to position your object.
+  </Step>
+</Steps>
+
+```typescript
+// From AssetLibrary.tsx:94-100
+<div
+  key={asset.type}
+  className="asset-card"
+  onClick={() => addObject(asset.type)}
+>
+  <div className="asset-icon">{asset.icon}</div>
+  <div className="asset-label">{asset.label}</div>
+</div>
+```
+
+### Method 2: Drag and Drop
+
+<Steps>
+  <Step title="Click and Hold">
+    Click and hold on any asset card.
+  </Step>
+  <Step title="Drag to Viewport">
+    Drag the asset into the 3D viewport.
+  </Step>
+  <Step title="Release to Place">
+    Release to add the object (currently at default position - drag-to-position coming soon).
+  </Step>
+</Steps>
+
+```typescript
+// Drag handling from AssetLibrary.tsx:98-99
+draggable
+onDragEnd={() => addObject(asset.type)}
+```
+
+<Note>
+Drag-and-drop currently adds objects at default position. Visual drag-to-place is a planned enhancement.
+</Note>
+
+## Asset Interface
+
+Each asset card displays:
+
+```typescript
+interface AssetDef {
+  type: ObjectType;      // Internal type identifier
+  label: string;         // Display name
+  icon: React.ReactNode; // SVG icon
+  category: 'primitives' | 'lights' | 'other';
+}
+```
+
+### Asset Icons
+
+All icons are custom SVG components:
+
+- **Cube Icon**: 3D box wireframe
+- **Sphere Icon**: Circle with latitude/longitude lines
+- **Cylinder Icon**: Ellipse top with vertical sides
+- **Plane Icon**: Stacked horizontal lines
+- **Cone Icon**: Triangle with ellipse base
+- **Torus Icon**: Ellipse with inner cutout
+- **Light Icon**: Sun rays icon
+- **Camera Icon**: Camera body with lens
+
+```typescript
+// Example icon from AssetLibrary.tsx:8-12
+const CubeIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
+       stroke="currentColor" strokeWidth="1.5">
+    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8..." />
+  </svg>
+);
+```
+
+## Default Object Properties
+
+When added, objects receive these defaults:
+
+```typescript
+// From editorStore.ts:108-134
+function makeDefaultObject(type: ObjectType, index: number): SceneObject {
+  const base: SceneObject = {
+    id: uuidv4(),
+    name: `${OBJECT_NAMES[type]} ${index}`,
+    type,
+    position: { x: 0, y: type === 'plane' ? 0 : 0.5, z: 0 },
+    rotation: { x: 0, y: 0, z: 0 },
+    scale: { x: 1, y: 1, z: 1 },
+    material: {
+      color: '#6366f1',      // Indigo blue
+      roughness: 0.4,
+      metalness: 0.1,
+    },
+    visible: true,
+  };
+  
+  // Special cases for lights and planes
+  if (type === 'pointLight' || type === 'directionalLight' || type === 'ambientLight') {
+    base.lightIntensity = 1;
+    base.lightColor = '#ffffff';
+  }
+  
+  if (type === 'plane') {
+    base.scale = { x: 5, y: 5, z: 1 };
+    base.rotation = { x: -Math.PI / 2, y: 0, z: 0 };
+    base.material.color = '#2a2a3e';
+  }
+  
+  return base;
+}
+```
+
+### Object Naming
+
+Objects are auto-named with incrementing counters:
+
+```typescript
+const OBJECT_NAMES: Record<ObjectType, string> = {
+  box: 'Cube',
+  sphere: 'Sphere',
+  cylinder: 'Cylinder',
+  plane: 'Plane',
+  cone: 'Cone',
+  torus: 'Torus',
+  pointLight: 'Point Light',
+  directionalLight: 'Directional Light',
+  ambientLight: 'Ambient Light',
+  camera: 'Camera',
+};
+
+// Results in: "Cube 1", "Cube 2", "Sphere 1", etc.
+```
+
+## History Integration
+
+Adding objects automatically creates history snapshots:
+
+```typescript
+// From editorStore.ts:150-162
+addObject: (type) => {
+  objectCounter++;
+  const obj = makeDefaultObject(type, objectCounter);
+  set((s) => {
+    const newObjects = [...s.objects, obj];
+    return {
+      objects: newObjects,
+      selectedObjectId: obj.id,
+      // Add to history
+      history: [...s.history.slice(0, s.historyIndex + 1), { objects: newObjects }],
+      historyIndex: s.historyIndex + 1,
+    };
+  });
+},
+```
+
+This means every asset addition:
+- Can be undone with `Cmd/Ctrl + Z`
+- Can be redone with `Cmd/Ctrl + Shift + Z`
+- Preserves exact object state
+
+## Asset Grid Layout
+
+The asset library uses a responsive grid layout:
+
+```tsx
+// Simplified component structure
+<div className="asset-grid">
+  {ASSETS.map((asset) => (
+    <div className="asset-card">
+      <div className="asset-icon">{asset.icon}</div>
+      <div className="asset-label">{asset.label}</div>
+    </div>
+  ))}
+</div>
+```
+
+The grid typically displays:
+- 2-3 columns on narrow panels
+- Icons centered above labels
+- Hover effects for interactivity
+- Clear category grouping
+
+## Type Definitions
+
+All available object types:
+
+```typescript
+// From editorStore.ts:8
+export type ObjectType = 
+  | 'box' 
+  | 'sphere' 
+  | 'cylinder' 
+  | 'plane' 
+  | 'cone' 
+  | 'torus' 
+  | 'pointLight' 
+  | 'directionalLight' 
+  | 'ambientLight' 
+  | 'camera';
+```
+
+## Extending the Library
+
+To add new assets to the library:
+
+<Steps>
+  <Step title="Add to ObjectType">
+    Update the type union in `editorStore.ts`:
+    ```typescript
+    export type ObjectType = ... | 'yourNewType';
+    ```
+  </Step>
+  <Step title="Create Geometry">
+    Add geometry case in `Viewport.tsx`:
+    ```typescript
+    case 'yourNewType': return <yourGeometry args={[...]} />;
+    ```
+  </Step>
+  <Step title="Add to ASSETS">
+    Include in asset library array:
+    ```typescript
+    { 
+      type: 'yourNewType', 
+      label: 'Your Object', 
+      icon: <YourIcon />, 
+      category: 'primitives' 
+    }
+    ```
+  </Step>
+  <Step title="Set Defaults">
+    Configure in `makeDefaultObject()` if special handling needed.
+  </Step>
+</Steps>
+
+## Performance Considerations
+
+The Asset Library is optimized for instant loading:
+
+- **Procedural generation**: No external asset downloads
+- **Lazy rendering**: Only visible assets rendered
+- **Efficient primitives**: Optimized segment counts
+- **Reusable geometries**: Three.js automatically instances repeated shapes
+
+<Note>
+All primitives use BufferGeometry for optimal GPU performance.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="3D Editor" icon="cube" href="/features/3d-editor">
+    Learn how to manipulate assets in the 3D viewport
+  </Card>
+  <Card title="Visual Scripting" icon="diagram-project" href="/features/visual-scripting">
+    Add behavior and interactivity to your assets
+  </Card>
+  <Card title="2D Editor" icon="grid-2" href="/features/2d-editor">
+    Create 2D sprites and UI elements
+  </Card>
+  <Card title="Web3 Integration" icon="link" href="/features/web3-integration">
+    Turn assets into tradeable NFTs
+  </Card>
+</CardGroup>

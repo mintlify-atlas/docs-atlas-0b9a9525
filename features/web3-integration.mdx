@@ -1,0 +1,530 @@
+---
+title: 'Web3 Integration'
+description: 'Connect your games to Solana blockchain with tokens, NFTs, and Pump.fun integration'
+icon: 'link'
+---
+
+G3Engine provides native Web3 integration for Solana, enabling you to create token economies, mint NFTs, and integrate with Pump.fun bonding curves directly in your games.
+
+## Overview
+
+The Web3 system connects your game to Solana blockchain, supporting:
+
+- **Wallet connection** via Solana wallet adapters
+- **Token operations** on Pump.fun bonding curves
+- **NFT minting** from game assets
+- **Token gating** for premium content
+- **In-game economy** with real blockchain assets
+
+<Warning>
+Web3 features require a Solana wallet browser extension (Phantom, Solflare, etc.) and SOL for transaction fees.
+</Warning>
+
+## Network Configuration
+
+G3Engine supports both Solana networks:
+
+```typescript
+export type SolanaNetwork = 'devnet' | 'mainnet-beta';
+
+const RPC_ENDPOINTS: Record<SolanaNetwork, string> = {
+  'devnet': 'https://api.devnet.solana.com',
+  'mainnet-beta': 'https://api.mainnet-beta.solana.com',
+};
+```
+
+### Switching Networks
+
+<Steps>
+  <Step title="Open Web3 Panel">
+    Click the Web3 icon in the editor toolbar to open the Web3 panel.
+  </Step>
+  <Step title="Navigate to Settings">
+    Select the "Settings" tab in the Web3 panel.
+  </Step>
+  <Step title="Choose Network">
+    Toggle between Devnet (for testing) and Mainnet (for production).
+  </Step>
+  <Step title="Auto-Update RPC">
+    The RPC endpoint automatically updates when you change networks.
+  </Step>
+</Steps>
+
+<Note>
+Always test on devnet first. Devnet SOL is free from faucets, mainnet SOL costs real money.
+</Note>
+
+## Wallet Connection
+
+Connect player wallets to enable blockchain features:
+
+### Connection State
+
+```typescript
+interface Web3State {
+  walletConnected: boolean;
+  walletAddress: string | null;
+  solBalance: number;
+  network: SolanaNetwork;
+  rpcEndpoint: string;
+}
+```
+
+### Connection Flow
+
+<Steps>
+  <Step title="Request Connection">
+    Call `setWalletConnected(true, address)` when wallet approves connection.
+  </Step>
+  <Step title="Store Address">
+    Wallet address is stored in state: `walletAddress: string | null`
+  </Step>
+  <Step title="Fetch Balance">
+    Query SOL balance and update with `setSolBalance(balance)`
+  </Step>
+  <Step title="Enable Features">
+    Web3 actions are now available to the player
+  </Step>
+</Steps>
+
+```typescript
+// From web3Store.ts:122-126
+setWalletConnected: (connected, address) => set({
+  walletConnected: connected,
+  walletAddress: address ?? null,
+  solBalance: connected ? undefined as any : 0, // reset on disconnect
+}),
+```
+
+## Token System
+
+Manage SPL tokens and Pump.fun tokens:
+
+```typescript
+interface TokenInfo {
+  mint: string;           // Token mint address
+  name: string;           // Token name
+  symbol: string;         // Ticker symbol (e.g., "USDC")
+  balance: number;        // User's balance
+  decimals: number;       // Decimal places
+  imageUri?: string;      // Token logo
+  
+  // Pump.fun specific
+  isPumpToken?: boolean;        // Launched on Pump.fun
+  bondingCurveComplete?: boolean; // Graduated to Raydium
+  priceInSol?: number;          // Current price
+}
+```
+
+### Adding Tokens
+
+<Tabs>
+  <Tab title="Single Token">
+    ```typescript
+    addToken({
+      mint: '9vMJfxuKxXBoEa7rM12mYLMwTacLMLDJqHozw96WQL8i',
+      name: 'My Game Token',
+      symbol: 'GAME',
+      balance: 1000,
+      decimals: 9,
+      isPumpToken: true,
+      priceInSol: 0.001
+    });
+    ```
+  </Tab>
+  <Tab title="Batch Import">
+    ```typescript
+    setTokens([
+      { mint: '...', name: 'Token A', ... },
+      { mint: '...', name: 'Token B', ... },
+      { mint: '...', name: 'Token C', ... },
+    ]);
+    ```
+  </Tab>
+</Tabs>
+
+## Pump.fun Integration
+
+G3Engine provides first-class support for Pump.fun token bonding curves:
+
+### Token Launch
+
+Launch tokens directly from your game:
+
+```typescript
+// Token launch parameters
+{
+  name: string;        // Token name ("My Game Coin")
+  symbol: string;      // Ticker ("GAME")
+  description: string; // Token description
+  imageUri: string;    // Token logo (IPFS or HTTP)
+  twitter?: string;    // Social links
+  telegram?: string;
+  website?: string;
+}
+```
+
+<Steps>
+  <Step title="Prepare Metadata">
+    Create token name, symbol, and upload image to IPFS or hosting.
+  </Step>
+  <Step title="Open Launch Modal">
+    Use the "🚀 Launch Token" button in Web3 panel or visual scripting node.
+  </Step>
+  <Step title="Fill Parameters">
+    Enter token details and social links.
+  </Step>
+  <Step title="Confirm Transaction">
+    Approve the transaction in your wallet. Cost: ~0.02 SOL.
+  </Step>
+  <Step title="Receive Mint Address">
+    Token mint address is returned and automatically added to your token list.
+  </Step>
+</Steps>
+
+### Buy/Sell Operations
+
+```typescript
+// Buy tokens
+{
+  tokenMint: string;   // Target token address
+  solAmount: number;   // SOL to spend
+  slippage: number;    // Slippage tolerance % (e.g., 5 = 5%)
+}
+
+// Sell tokens  
+{
+  tokenMint: string;   // Target token address
+  tokenAmount: number; // Tokens to sell
+  slippage: number;    // Slippage tolerance %
+}
+```
+
+<Warning>
+Pump.fun trades execute on bonding curves with automatic pricing. High slippage may be needed for large trades.
+</Warning>
+
+### Price Queries
+
+Get real-time token prices from bonding curves:
+
+```typescript
+// Query token price
+interface PriceData {
+  priceInSol: number;     // Current price in SOL
+  marketCap: number;      // Total market cap in SOL
+  bondingCurveProgress: number; // % to Raydium graduation
+}
+```
+
+## NFT System
+
+Mint NFTs from game assets:
+
+```typescript
+interface NFTInfo {
+  mint: string;          // NFT mint address
+  name: string;          // NFT name
+  imageUri: string;      // Image URL (IPFS recommended)
+  collection?: string;   // Collection address
+  attributes?: {         // Metadata attributes
+    trait_type: string;
+    value: string;
+  }[];
+}
+```
+
+### Minting NFTs
+
+<Steps>
+  <Step title="Capture Asset">
+    Take screenshot or export 3D model/sprite as image.
+  </Step>
+  <Step title="Upload to IPFS">
+    Store image and metadata on IPFS for decentralization.
+  </Step>
+  <Step title="Open Mint Modal">
+    Use "🎨 Mint NFT" in Web3 panel or visual scripting.
+  </Step>
+  <Step title="Configure Metadata">
+    Set name, description, attributes (rarity traits, stats, etc.).
+  </Step>
+  <Step title="Mint Transaction">
+    Approve transaction (~0.01 SOL). NFT is minted to your wallet.
+  </Step>
+  <Step title="Auto-Add to Collection">
+    Minted NFT appears in the NFTs tab of Web3 panel.
+  </Step>
+</Steps>
+
+### NFT Metadata Example
+
+```json
+{
+  "name": "Legendary Sword #123",
+  "symbol": "SWORD",
+  "description": "A powerful blade forged in the fires of Mount Doom",
+  "image": "https://ipfs.io/ipfs/Qm...",
+  "attributes": [
+    { "trait_type": "Rarity", "value": "Legendary" },
+    { "trait_type": "Damage", "value": "150" },
+    { "trait_type": "Element", "value": "Fire" },
+    { "trait_type": "Level", "value": "50" }
+  ],
+  "properties": {
+    "files": [
+      { "uri": "https://ipfs.io/ipfs/Qm...", "type": "image/png" }
+    ],
+    "category": "image"
+  }
+}
+```
+
+## Game Economy
+
+Configure token-based game economies:
+
+```typescript
+interface GameEconomyConfig {
+  rewardTokenMint: string | null;  // Token used for rewards
+  rewardPerLevel: number;          // Tokens earned per level
+  tipJarEnabled: boolean;          // Allow players to tip developer
+  itemPrices: {                    // In-game shop prices
+    itemId: string;
+    priceToken: string;  // Token mint address
+    amount: number;      // Price in tokens
+  }[];
+}
+```
+
+### Reward System Example
+
+```typescript
+// Configure economy
+updateEconomy({
+  rewardTokenMint: '9vMJfxuKxXBoEa7rM12mYLMwTacLMLDJqHozw96WQL8i',
+  rewardPerLevel: 10,
+  tipJarEnabled: true
+});
+
+// In-game: Award tokens when player completes level
+if (levelComplete) {
+  const reward = economy.rewardPerLevel;
+  // Transfer tokens to player wallet
+  airdropTokens(playerWallet, economy.rewardTokenMint, reward);
+}
+```
+
+### Token Gating
+
+Restrict content based on token holdings:
+
+```typescript
+// Check if player holds minimum tokens
+const hasAccess = await checkTokenBalance(
+  walletAddress,
+  requiredTokenMint,
+  minimumBalance  // e.g., 100 tokens
+);
+
+if (hasAccess) {
+  // Grant access to VIP area
+  unlockPremiumContent();
+} else {
+  // Show "Insufficient tokens" message
+  showTokenGateModal();
+}
+```
+
+<Note>
+Token gating is perfect for:
+- VIP/premium areas
+- Special skins and items
+- Leaderboard access
+- Tournament entry
+- Exclusive game modes
+</Note>
+
+## Transaction System
+
+Track all blockchain transactions:
+
+```typescript
+interface Web3Transaction {
+  id: string;
+  type: 'token_launch' | 'buy' | 'sell' | 'mint_nft' | 'transfer' | 'airdrop';
+  signature: string;    // Solana transaction signature
+  status: 'pending' | 'confirmed' | 'failed';
+  description: string;  // Human-readable description
+  timestamp: number;    // Unix timestamp
+}
+```
+
+### Adding Transactions
+
+```typescript
+// When initiating a transaction
+const txId = uuidv4();
+addTransaction({
+  id: txId,
+  type: 'buy',
+  signature: '', // populated after wallet signs
+  status: 'pending',
+  description: 'Buy 1000 GAME tokens',
+  timestamp: Date.now()
+});
+
+// After wallet confirmation
+updateTransaction(txId, {
+  signature: '3Xz7Kj2...actual_signature',
+  status: 'pending'
+});
+
+// After blockchain confirmation
+updateTransaction(txId, {
+  status: 'confirmed'
+});
+```
+
+### Transaction History
+
+The Web3 panel shows transaction history:
+
+- **Recent transactions** displayed in reverse chronological order
+- **Status indicators**: Pending (spinner), Confirmed (checkmark), Failed (X)
+- **Explorer links**: Click signature to view on Solana Explorer
+- **Type icons**: Visual indicators for transaction types
+
+## Web3 Panel UI
+
+The Web3 panel has four main tabs:
+
+<Tabs>
+  <Tab title="Tokens">
+    - View all SPL tokens in wallet
+    - See balances and prices
+    - Buy/sell Pump.fun tokens
+    - Launch new tokens
+    - Filter by Pump.fun tokens only
+  </Tab>
+  <Tab title="NFTs">
+    - View NFT collection
+    - Display metadata and images
+    - Mint new NFTs from game assets
+    - View NFT attributes and rarity
+    - Collection grouping
+  </Tab>
+  <Tab title="Economy">
+    - Configure game token rewards
+    - Set item shop prices
+    - Enable/disable tip jar
+    - View economy statistics
+    - Test token gating
+  </Tab>
+  <Tab title="Settings">
+    - Switch networks (devnet/mainnet)
+    - Custom RPC endpoints
+    - View wallet address
+    - Transaction history
+    - Disconnect wallet
+  </Tab>
+</Tabs>
+
+## Visual Scripting Integration
+
+All Web3 features are available as visual scripting nodes:
+
+### Token Nodes
+
+- **🚀 Launch Token** - Create Pump.fun token
+- **💰 Buy Token** - Purchase on bonding curve
+- **💸 Sell Token** - Sell on bonding curve
+- **📊 Get Token Price** - Query current price
+- **💎 Check Balance** - Get token balance
+
+### NFT Nodes
+
+- **🎨 Mint NFT** - Create NFT from asset
+- **🔐 Token Gate** - Check if player holds NFT/token
+
+### Transfer Nodes
+
+- **🏦 Airdrop Tokens** - Send tokens to player
+- **⬡ Send SOL** - Transfer SOL
+- **🎁 Reward Player** - Give tokens as game reward
+
+See [Visual Scripting](/features/visual-scripting#web3-nodes-purple) for detailed node documentation.
+
+## Security Best Practices
+
+<Warning>
+**Critical Security Guidelines:**
+
+1. **Never store private keys** in game code or editor
+2. **Validate all transactions** in wallet before signing
+3. **Test on devnet first** before deploying to mainnet
+4. **Use HTTPS** for all API endpoints and RPC connections
+5. **Verify token mints** to avoid scams and fake tokens
+</Warning>
+
+<Tabs>
+  <Tab title="Wallet Security">
+    - Users control their own wallets
+    - Game never has access to private keys
+    - All transactions require explicit wallet approval
+    - Support hardware wallets for high-value operations
+  </Tab>
+  <Tab title="Transaction Limits">
+    - Implement daily/hourly transaction limits
+    - Require confirmation for large transfers
+    - Rate-limit automated token rewards
+    - Add cooldowns to prevent spam
+  </Tab>
+  <Tab title="Token Validation">
+    - Verify token mint addresses from trusted sources
+    - Check Pump.fun API for legitimate tokens
+    - Warn users about unknown tokens
+    - Maintain whitelist of approved tokens
+  </Tab>
+</Tabs>
+
+## Testing on Devnet
+
+<Steps>
+  <Step title="Switch to Devnet">
+    Set network to `devnet` in Web3 settings.
+  </Step>
+  <Step title="Get Devnet SOL">
+    Use Solana faucet: `solana airdrop 2` or https://faucet.solana.com
+  </Step>
+  <Step title="Test All Features">
+    Try token launches, NFT mints, transfers without real money.
+  </Step>
+  <Step title="Verify on Explorer">
+    Check transactions on https://explorer.solana.com/?cluster=devnet
+  </Step>
+  <Step title="Switch to Mainnet">
+    Only after thorough devnet testing, switch to mainnet for production.
+  </Step>
+</Steps>
+
+<Note>
+Devnet tokens and NFTs have no real value. Use them freely for testing.
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Visual Scripting" icon="diagram-project" href="/features/visual-scripting">
+    Use Web3 nodes in your game logic
+  </Card>
+  <Card title="3D Editor" icon="cube" href="/features/3d-editor">
+    Create 3D assets to mint as NFTs
+  </Card>
+  <Card title="2D Editor" icon="grid-2" href="/features/2d-editor">
+    Design 2D sprites for NFT artwork
+  </Card>
+  <Card title="Asset Library" icon="box-open" href="/features/asset-library">
+    Build game content for tokenization
+  </Card>
+</CardGroup>

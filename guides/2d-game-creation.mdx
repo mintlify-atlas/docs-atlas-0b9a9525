@@ -1,0 +1,606 @@
+---
+title: 2D Game Creation
+description: Build 2D games using G3Engine's sprite editor, layers, and canvas-based workflow
+---
+
+# 2D Game Creation
+
+G3Engine includes a powerful 2D editor for creating sprite-based games. This guide covers the 2D workflow, sprite management, layers, and 2D-specific features.
+
+## Understanding the 2D Editor
+
+The 2D editor uses a **canvas-based coordinate system** with:
+- Origin (0, 0) at the center of the canvas
+- X-axis increases to the right
+- Y-axis increases upward
+- Default canvas size: 800×600 pixels
+
+<Steps>
+
+### Switch to 2D Mode
+
+1. From your project dashboard, create a new project
+2. Select **2D Game Template** or switch an existing project to 2D mode
+3. The editor layout changes to a 2D viewport with canvas-specific tools
+
+### 2D Editor Layout
+
+**Left Panel**: Layer list and sprite hierarchy
+- Manage layer order, visibility, and locking
+- View all sprites organized by layer
+
+**Bottom Panel**: Tools and asset library
+- Drawing tools: Select, Move, Draw, Erase, Shape, Text
+- Sprite library for pre-built assets
+
+**Right Panel**: Inspector
+- Sprite properties: position, size, rotation, opacity
+- Layer properties
+- Canvas settings
+
+**Viewport**: Main canvas area
+- Grid overlay for alignment
+- Pan with middle-mouse or Alt+drag
+- Zoom with mouse wheel
+
+### Canvas Settings
+
+Configure your game canvas in the Right Panel:
+
+```json
+{
+  "canvasWidth": 800,
+  "canvasHeight": 600,
+  "backgroundColor": "#12121c"
+}
+```
+
+Common canvas sizes:
+- **800×600** - Classic 4:3 aspect ratio
+- **1280×720** - HD 16:9 aspect ratio
+- **480×320** - Mobile portrait
+- **320×480** - Mobile landscape
+
+</Steps>
+
+## Working with Sprites
+
+<Steps>
+
+### Create Your First Sprite
+
+1. Click the **Shape tool** (U) in the toolbar
+2. Click on the canvas to place a shape
+3. A sprite appears with default properties:
+
+```json
+{
+  "id": "sprite-uuid",
+  "type": "shape",
+  "layerId": "layer-default",
+  "x": 0,
+  "y": 0,
+  "width": 50,
+  "height": 50,
+  "rotation": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "opacity": 1,
+  "visible": true,
+  "shapeType": "rectangle",
+  "fillColor": "#6366f1",
+  "strokeColor": "#000000",
+  "strokeWidth": 0,
+  "cornerRadius": 0
+}
+```
+
+### Sprite Types
+
+**Rectangle Sprite:**
+```json
+{
+  "type": "shape",
+  "shapeType": "rectangle",
+  "width": 50,
+  "height": 50,
+  "fillColor": "#6366f1",
+  "cornerRadius": 0
+}
+```
+
+**Circle Sprite:**
+```json
+{
+  "type": "shape",
+  "shapeType": "circle",
+  "width": 50,
+  "height": 50,
+  "fillColor": "#ff6b6b"
+}
+```
+
+**Text Sprite:**
+```json
+{
+  "type": "text",
+  "text": "Hello World",
+  "fontSize": 24,
+  "fontFamily": "Inter, sans-serif",
+  "fillColor": "#f0f0f5"
+}
+```
+
+**Emoji Sprite:**
+```json
+{
+  "type": "shape",
+  "emoji": "🎮",
+  "width": 64,
+  "height": 64
+}
+```
+
+### Transform Sprites
+
+**Using the Inspector (Right Panel):**
+- **Position**: X and Y coordinates (center of sprite)
+- **Size**: Width and height in pixels
+- **Rotation**: Degrees (0-360)
+- **Scale**: ScaleX and ScaleY multipliers
+- **Opacity**: 0.0 (invisible) to 1.0 (opaque)
+
+**Using Tools:**
+- **V** - Select tool: Click sprites to select
+- **G** - Move tool: Drag to reposition
+- Drag corner handles to resize
+- Shift+drag to maintain aspect ratio
+
+**Snap to Grid:**
+Enable in the Right Panel to align sprites precisely:
+```json
+{
+  "snapToGrid": true,
+  "gridSize": 16
+}
+```
+
+### Style Sprites
+
+**Fill and Stroke:**
+```json
+{
+  "fillColor": "#6366f1",
+  "strokeColor": "#ffffff",
+  "strokeWidth": 2
+}
+```
+
+**Rounded Corners:**
+```json
+{
+  "cornerRadius": 8
+}
+```
+
+**Transparency:**
+```json
+{
+  "opacity": 0.5,
+  "fillColor": "rgba(99, 102, 241, 0.5)"
+}
+```
+
+</Steps>
+
+## Layer Management
+
+Layers control rendering order and organization.
+
+<Steps>
+
+### Understanding Layers
+
+Each layer has:
+```json
+{
+  "id": "layer-uuid",
+  "name": "Layer 1",
+  "order": 0,
+  "visible": true,
+  "locked": false,
+  "opacity": 1.0
+}
+```
+
+- **Order**: Lower numbers render first (behind higher numbers)
+- **Visible**: Toggle layer visibility
+- **Locked**: Prevent editing sprites on this layer
+- **Opacity**: Layer-wide opacity multiplier
+
+### Create Layers
+
+1. In the **Left Panel**, click **New Layer**
+2. Name your layer (e.g., "Background", "Player", "UI")
+3. Drag layers to reorder them
+
+**Recommended layer structure:**
+```
+Layer 0: Background
+Layer 1: Environment
+Layer 2: Enemies
+Layer 3: Player
+Layer 4: Effects
+Layer 5: UI
+```
+
+### Assign Sprites to Layers
+
+1. Select a sprite
+2. In the Inspector, change the **Layer** dropdown
+3. The sprite moves to the new layer and re-renders in the correct order
+
+<Tip>
+Use locked layers to prevent accidentally selecting background elements while working on foreground sprites.
+</Tip>
+
+</Steps>
+
+## 2D Camera Controls
+
+<Steps>
+
+### Camera Properties
+
+The 2D camera is defined by:
+```json
+{
+  "camera": {
+    "x": 400,
+    "y": 300,
+    "zoom": 1.0
+  }
+}
+```
+
+- **x, y**: Camera center position (in canvas coordinates)
+- **zoom**: Zoom level (1.0 = 100%, 2.0 = 200%)
+
+### Navigation
+
+**Pan the Camera:**
+- Middle-mouse drag
+- Alt + Left-mouse drag
+- Programmatically: Update `camera.x` and `camera.y`
+
+**Zoom:**
+- Mouse wheel to zoom in/out
+- Zoom centers on the cursor position
+- Range: 0.1× to 10×
+
+**Reset View:**
+- Click **Reset Camera** in the Top Bar
+- Returns to default: `{x: canvasWidth/2, y: canvasHeight/2, zoom: 1}`
+
+</Steps>
+
+## Drawing Tools
+
+<Steps>
+
+### Tool Keyboard Shortcuts
+
+| Key | Tool | Description |
+|-----|------|-------------|
+| **V** | Select | Click to select sprites |
+| **G** | Move | Drag sprites to reposition |
+| **B** | Draw | Freehand drawing (future feature) |
+| **E** | Erase | Remove sprites |
+| **U** | Shape | Add rectangle/circle shapes |
+| **T** | Text | Add text sprites |
+
+### Shape Tool Workflow
+
+1. Press **U** to activate Shape tool
+2. Click on the canvas
+3. A shape appears at cursor position
+4. Adjust properties in the Inspector:
+   - Shape type (rectangle/circle)
+   - Fill color
+   - Stroke color and width
+   - Corner radius (rectangles only)
+
+### Text Tool Workflow
+
+1. Press **T** to activate Text tool
+2. Click on the canvas
+3. Type your text in the Inspector
+4. Customize:
+   - Font size
+   - Font family
+   - Color
+   - Alignment
+
+</Steps>
+
+## Building a 2D Platformer
+
+<Steps>
+
+### Set Up the Canvas
+
+```json
+{
+  "canvasWidth": 800,
+  "canvasHeight": 600,
+  "backgroundColor": "#1a1a2e"
+}
+```
+
+### Create Layers
+
+1. **Background** (order: 0) - Sky, distant scenery
+2. **Platforms** (order: 1) - Ground and platforms
+3. **Player** (order: 2) - Player character
+4. **UI** (order: 3) - Score, health, etc.
+
+### Add Ground Platform
+
+```json
+{
+  "layerId": "platforms",
+  "type": "shape",
+  "shapeType": "rectangle",
+  "x": 0,
+  "y": -250,
+  "width": 800,
+  "height": 40,
+  "fillColor": "#4a4a5e",
+  "cornerRadius": 0
+}
+```
+
+### Add Player Character
+
+Use an emoji or simple shape:
+
+```json
+{
+  "layerId": "player",
+  "type": "shape",
+  "emoji": "🎮",
+  "x": -200,
+  "y": -180,
+  "width": 48,
+  "height": 48
+}
+```
+
+### Add Platforms
+
+Create jumping platforms:
+
+```json
+[
+  {
+    "x": -100,
+    "y": -100,
+    "width": 120,
+    "height": 20,
+    "fillColor": "#6366f1"
+  },
+  {
+    "x": 100,
+    "y": -50,
+    "width": 120,
+    "height": 20,
+    "fillColor": "#6366f1"
+  },
+  {
+    "x": 300,
+    "y": 0,
+    "width": 120,
+    "height": 20,
+    "fillColor": "#6366f1"
+  }
+]
+```
+
+### Add UI Elements
+
+**Score Display:**
+```json
+{
+  "layerId": "ui",
+  "type": "text",
+  "text": "Score: 0",
+  "x": -350,
+  "y": 250,
+  "fontSize": 20,
+  "fillColor": "#14f195"
+}
+```
+
+</Steps>
+
+## 2D Physics & Interactivity
+
+While the 2D editor provides the visual layout, interactivity is added through visual scripting:
+
+1. Switch to the **Node Editor** (Bottom Panel)
+2. Add event nodes for 2D-specific events:
+   - **On Key Press** - Player input
+   - **On Collision 2D** - Sprite collisions
+   - **On Click** - Mouse/touch interactions
+
+3. Add action nodes for 2D manipulation:
+   - **Move To** - Animate sprite position
+   - **Set Sprite Property** - Change color, opacity, size
+   - **Play Animation** - Sprite animation sequences
+
+Example: Move player on arrow key press:
+
+1. Add "On Key Press" event node
+2. Add "Move To" action node
+3. Connect execution flow
+4. Set target to player sprite
+5. Calculate new position based on key
+
+## Grid and Guides
+
+<Steps>
+
+### Grid Display
+
+Toggle grid visibility in the Right Panel:
+```json
+{
+  "showGrid": true,
+  "gridSize": 16
+}
+```
+
+Common grid sizes:
+- **8px** - Pixel-perfect retro games
+- **16px** - Standard platformers
+- **32px** - Larger tile-based games
+- **64px** - Coarse alignment
+
+### Snap to Grid
+
+Enable snapping to align sprites:
+```json
+{
+  "snapToGrid": true
+}
+```
+
+Sprites snap to the nearest grid intersection when moved.
+
+### Canvas Bounds
+
+The game canvas is visualized with:
+- Distinct background color (inside bounds)
+- Dashed border outline
+- Dimension label (e.g., "800×600")
+
+Sprites can be positioned outside bounds during editing but won't be visible during gameplay.
+
+</Steps>
+
+## Export and Runtime
+
+<Steps>
+
+### Scene Data Structure
+
+The 2D scene exports to JSON:
+
+```json
+{
+  "version": 1,
+  "type": "2d",
+  "canvas": {
+    "width": 800,
+    "height": 600,
+    "backgroundColor": "#1a1a2e"
+  },
+  "layers": [
+    {
+      "id": "layer-1",
+      "name": "Background",
+      "order": 0,
+      "visible": true,
+      "locked": false,
+      "opacity": 1.0
+    }
+  ],
+  "sprites": [
+    {
+      "id": "sprite-1",
+      "layerId": "layer-1",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "width": 50,
+      "height": 50,
+      "fillColor": "#6366f1"
+    }
+  ]
+}
+```
+
+### Testing 2D Games
+
+1. Click **Play** to enter preview mode
+2. The canvas displays at actual size
+3. Test interactivity and visual scripting
+4. Click **Stop** to return to editing
+
+</Steps>
+
+## Tips for 2D Games
+
+<CardGroup cols={2}>
+
+<Card title="Use Layers Wisely" icon="layer-group">
+Separate background, gameplay, and UI into distinct layers for easier editing and performance.
+</Card>
+
+<Card title="Grid Alignment" icon="grid">
+Enable snap-to-grid for pixel-perfect positioning, especially important for platformers.
+</Card>
+
+<Card title="Emoji as Sprites" icon="face-smile">
+Emojis make great placeholder art. Use the emoji property for quick prototyping.
+</Card>
+
+<Card title="Center Your Scene" icon="bullseye">
+Work around the origin (0,0) for easier camera and physics management.
+</Card>
+
+</CardGroup>
+
+## Common 2D Game Patterns
+
+<AccordionGroup>
+
+<Accordion title="Side-Scrolling Platformer">
+- Canvas: 800×600
+- Player on left side of screen (x: -200)
+- Platforms extending to the right
+- Camera follows player X position
+- Grid: 16px for tile alignment
+</Accordion>
+
+<Accordion title="Top-Down Adventure">
+- Canvas: 800×800 (square)
+- Player at center (0, 0)
+- Environment arranged around player
+- Camera follows player position (X and Y)
+- Grid: 32px for room/tile design
+</Accordion>
+
+<Accordion title="Puzzle Game">
+- Canvas: 600×800 (portrait)
+- Fixed camera (no following)
+- Grid-aligned pieces (64px grid)
+- UI layer for score/timer
+- High layer count for piece depth sorting
+</Accordion>
+
+<Accordion title="Shooter Game">
+- Canvas: 800×600
+- Player at bottom center (y: -200)
+- Enemies spawn at top
+- Bullets on separate layer
+- No grid needed (free movement)
+</Accordion>
+
+</AccordionGroup>
+
+## Next Steps
+
+- [Adding Interactivity](/guides/adding-interactivity) - Visual scripting for 2D games
+- [Publishing Games](/guides/publishing-games) - Deploy your 2D game
+- [3D Scene Setup](/guides/3d-scene-setup) - Compare with 3D workflow

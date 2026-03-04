@@ -1,0 +1,401 @@
+---
+title: Installation
+description: Set up G3Engine development environment
+---
+
+## System requirements
+
+G3Engine runs in the browser and requires Node.js for local development.
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node-js">
+    Version 20 or higher
+  </Card>
+  <Card title="Package manager" icon="box">
+    npm, yarn, pnpm, or bun
+  </Card>
+  <Card title="Browser" icon="chrome">
+    Chrome, Firefox, Safari, or Edge (WebGL 2.0 support)
+  </Card>
+  <Card title="OS" icon="laptop">
+    macOS, Windows, or Linux
+  </Card>
+</CardGroup>
+
+<Note>
+G3Engine uses Three.js WebGL rendering. Make sure your browser supports WebGL 2.0. Most modern browsers do.
+</Note>
+
+## Clone the repository
+
+<Steps>
+  <Step title="Clone from GitHub">
+    Clone the G3Engine repository to your local machine:
+    
+    ```bash
+    git clone https://github.com/your-org/g3engine.git
+    cd g3engine/app
+    ```
+    
+    The `app` directory contains the Next.js application.
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all required packages using your preferred package manager:
+    
+    <CodeGroup>
+    
+    ```bash npm
+    npm install
+    ```
+    
+    ```bash yarn
+    yarn install
+    ```
+    
+    ```bash pnpm
+    pnpm install
+    ```
+    
+    ```bash bun
+    bun install
+    ```
+    
+    </CodeGroup>
+    
+    This installs:
+    - **Next.js 16.1.6** - App Router framework
+    - **React 19.2.3** - UI library
+    - **Three.js 0.183.2** - 3D rendering engine
+    - **@react-three/fiber 9.5.0** - React renderer for Three.js
+    - **@react-three/drei 10.7.7** - Useful helpers for R3F
+    - **@xyflow/react 12.10.1** - Visual scripting nodes
+    - **Zustand 5.0.11** - State management
+    - **Solana Web3.js** - Blockchain integration
+    - **TypeScript 5** - Type safety
+  </Step>
+
+  <Step title="Run the development server">
+    Start the Next.js development server:
+    
+    <CodeGroup>
+    
+    ```bash npm
+    npm run dev
+    ```
+    
+    ```bash yarn
+    yarn dev
+    ```
+    
+    ```bash pnpm
+    pnpm dev
+    ```
+    
+    ```bash bun
+    bun dev
+    ```
+    
+    </CodeGroup>
+    
+    You should see output like:
+    
+    ```bash
+    ▲ Next.js 16.1.6
+    - Local:        http://localhost:3000
+    - Network:      http://192.168.1.x:3000
+    
+    ✓ Ready in 2.3s
+    ```
+  </Step>
+
+  <Step title="Open in your browser">
+    Navigate to `http://localhost:3000`
+    
+    You'll see the G3Engine landing page with:
+    - Gradient background with glow effects
+    - G3Engine logo (purple to green gradient)
+    - "Start Creating" call-to-action button
+    - Tech stack tags: Three.js, Solana, EVM, Zero Code
+    
+    <Tip>
+    The page auto-updates as you edit files. Try modifying `src/app/page.tsx` to see hot module replacement in action.
+    </Tip>
+  </Step>
+</Steps>
+
+## Project structure
+
+Understand the key directories and files:
+
+```
+app/
+├── src/
+│   ├── app/                    # Next.js App Router pages
+│   │   ├── page.tsx           # Landing page
+│   │   ├── layout.tsx         # Root layout
+│   │   ├── new/               # Project wizard
+│   │   ├── editor/            # 3D editor
+│   │   ├── editor-2d/         # 2D editor
+│   │   └── play/[gameId]/     # Game player with SSR metadata
+│   ├── components/
+│   │   ├── editor/            # Editor components
+│   │   │   ├── Viewport.tsx   # Three.js canvas
+│   │   │   ├── AssetLibrary.tsx
+│   │   │   └── PublishModal.tsx
+│   │   ├── layout/            # UI panels
+│   │   │   ├── TopBar.tsx
+│   │   │   ├── LeftPanel.tsx
+│   │   │   ├── RightPanel.tsx
+│   │   │   └── BottomPanel.tsx
+│   │   ├── web3/              # Web3 components
+│   │   └── ai/                # AI assistant
+│   └── store/                 # Zustand stores
+│       ├── editorStore.ts     # Scene graph state
+│       ├── projectStore.ts    # Project config
+│       ├── web3Store.ts       # Wallet state
+│       └── aiStore.ts         # AI chat state
+├── package.json
+├── next.config.ts
+└── tsconfig.json
+```
+
+## Key dependencies explained
+
+### Three.js ecosystem
+
+<CodeGroup>
+
+```json package.json
+{
+  "three": "^0.183.2",
+  "@react-three/fiber": "^9.5.0",
+  "@react-three/drei": "^10.7.7"
+}
+```
+
+</CodeGroup>
+
+- **three** - Core 3D rendering library
+- **@react-three/fiber** - React renderer for Three.js (declarative 3D)
+- **@react-three/drei** - Helpers like `OrbitControls`, `TransformControls`, `Grid`, `GizmoHelper`
+
+### Visual scripting
+
+<CodeGroup>
+
+```json package.json
+{
+  "@xyflow/react": "^12.10.1"
+}
+```
+
+</CodeGroup>
+
+React Flow powers the node-based visual scripting system. Nodes are compiled into executable JavaScript callbacks for the game loop.
+
+### Blockchain
+
+<CodeGroup>
+
+```json package.json
+{
+  "@solana/web3.js": "^1.98.4",
+  "@solana/wallet-adapter-react": "^0.15.39",
+  "@solana/wallet-adapter-react-ui": "^0.9.39",
+  "@solana/wallet-adapter-wallets": "^0.19.37",
+  "@metaplex-foundation/js": "^0.20.1"
+}
+```
+
+</CodeGroup>
+
+Solana wallet adapter enables seamless wallet connection. Metaplex handles NFT operations.
+
+### State management
+
+<CodeGroup>
+
+```json package.json
+{
+  "zustand": "^5.0.11"
+}
+```
+
+</CodeGroup>
+
+Zustand manages:
+- Scene graph (objects, materials, transforms)
+- Editor state (play mode, transform mode, selection)
+- History (undo/redo)
+- Web3 state (wallet connection, network)
+- AI chat state
+
+## Development scripts
+
+The `package.json` includes these scripts:
+
+<CodeGroup>
+
+```json package.json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  }
+}
+```
+
+</CodeGroup>
+
+### Available commands
+
+<AccordionGroup>
+  <Accordion title="npm run dev" icon="rocket">
+    Starts the Next.js development server with hot module replacement.
+    
+    - Runs on `http://localhost:3000`
+    - Auto-reloads on file changes
+    - Shows detailed error messages
+    - Fast Refresh for React components
+  </Accordion>
+  
+  <Accordion title="npm run build" icon="hammer">
+    Creates an optimized production build.
+    
+    - Compiles TypeScript
+    - Bundles and minifies JavaScript
+    - Optimizes images and assets
+    - Generates static pages where possible
+    - Outputs to `.next/` directory
+  </Accordion>
+  
+  <Accordion title="npm run start" icon="play">
+    Starts the production server.
+    
+    - Requires running `npm run build` first
+    - Serves the optimized build
+    - Runs on `http://localhost:3000` by default
+  </Accordion>
+  
+  <Accordion title="npm run lint" icon="code">
+    Runs ESLint to check code quality.
+    
+    - Uses `eslint-config-next` rules
+    - Checks TypeScript types
+    - Reports warnings and errors
+  </Accordion>
+</AccordionGroup>
+
+## TypeScript configuration
+
+G3Engine uses TypeScript for type safety. The `tsconfig.json` is configured for Next.js:
+
+<CodeGroup>
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+The `@/*` path alias lets you import like:
+
+```typescript
+import { useEditorStore } from '@/store/editorStore';
+import Viewport from '@/components/editor/Viewport';
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port 3000 already in use" icon="triangle-exclamation">
+    If port 3000 is occupied, Next.js will prompt you to use a different port. You can also specify a custom port:
+    
+    ```bash
+    npm run dev -- -p 3001
+    ```
+  </Accordion>
+  
+  <Accordion title="Module not found errors" icon="circle-xmark">
+    If you see "Module not found" errors, try:
+    
+    1. Delete `node_modules/` and `package-lock.json`
+    2. Run `npm install` again
+    3. Restart the dev server
+  </Accordion>
+  
+  <Accordion title="WebGL context lost" icon="display">
+    If you see "WebGL context lost" in the console:
+    
+    - Close other browser tabs using GPU
+    - Update your graphics drivers
+    - Try a different browser
+    - Reduce scene complexity (fewer objects)
+  </Accordion>
+  
+  <Accordion title="TypeScript errors" icon="code">
+    If TypeScript shows errors but the app runs:
+    
+    - VS Code may be using the wrong TypeScript version
+    - Press `⌘⇧P` (Mac) or `Ctrl+Shift+P` (Win)
+    - Type "TypeScript: Select TypeScript Version"
+    - Choose "Use Workspace Version"
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+Now that your environment is set up:
+
+<CardGroup cols={2}>
+  <Card
+    title="Build your first scene"
+    icon="wand-magic-sparkles"
+    href="/quickstart"
+  >
+    Follow the quickstart to create a simple 3D game
+  </Card>
+  <Card
+    title="Understand the editor"
+    icon="window"
+    href="/features/3d-editor"
+  >
+    Learn about panels, tools, and keyboard shortcuts
+  </Card>
+  <Card
+    title="Explore the API"
+    icon="folder-tree"
+    href="/api/editor-store"
+  >
+    Deep dive into the technical architecture
+  </Card>
+  <Card
+    title="Configure Web3"
+    icon="link"
+    href="/guides/web3-wallet-setup"
+  >
+    Set up Solana and EVM wallet integration
+  </Card>
+</CardGroup>

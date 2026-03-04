@@ -1,0 +1,137 @@
+---
+title: Introduction to G3Engine
+description: A browser-based 2D/3D game engine with Web3 integration for creators
+---
+
+## Build interactive games in your browser
+
+G3Engine is a zero-code, browser-based game engine that lets you create interactive 2D and 3D games using drag-and-drop tools. Built on Three.js and React Three Fiber, it combines professional-grade 3D rendering with an intuitive visual interface.
+
+<CardGroup cols={2}>
+  <Card
+    title="Quick start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Create your first game scene in under 5 minutes
+  </Card>
+  <Card
+    title="Installation"
+    icon="download"
+    href="/installation"
+  >
+    Set up the development environment
+  </Card>
+  <Card
+    title="Web3 integration"
+    icon="link"
+    href="/web3/overview"
+  >
+    Add multi-chain wallets with one click
+  </Card>
+  <Card
+    title="Publishing"
+    icon="paper-plane"
+    href="/guides/publishing-games"
+  >
+    Deploy to Twitter, Telegram, and the web
+  </Card>
+</CardGroup>
+
+## What makes G3Engine different?
+
+### Canvas-first design
+
+The 3D viewport occupies 100% of your screen with floating glassmorphic panels that get out of your way. The interface feels like modern creative tools like Spline or Figma, with every pixel optimized for your creative flow.
+
+### Zero-code visual scripting
+
+Connect "Keyboard Input" nodes to "Move Character" nodes using simple bezier curves. No JavaScript required. The node-based system compiles to performant game logic automatically.
+
+<Note>
+The visual scripting system uses React Flow under the hood and supports event nodes, action nodes, and Web3 nodes.
+</Note>
+
+### One-click Web3 integration
+
+Enable the Web3 toggle and a wallet connection UI appears automatically. Your players can connect with Solana or EVM wallets natively - no browser extensions required thanks to embedded wallets.
+
+### Social-first publishing
+
+Export your game as a Twitter Player Card that runs directly in timelines, or as a Telegram Mini App. Your scene is serialized to JSON and uploaded to Arweave for permanent, decentralized hosting.
+
+## Core features
+
+<AccordionGroup>
+  <Accordion title="3D scene builder" icon="cube">
+    Drag primitives (cubes, spheres, cylinders) from the asset library into your viewport. Use transform gizmos to position, rotate, and scale objects. All objects support PBR materials with adjustable roughness and metalness.
+  </Accordion>
+  
+  <Accordion title="Real-time preview" icon="play">
+    Press the Play button (or spacebar) to instantly test your game logic. The UI tucks away and you can playtest in the browser. Press Stop to return to the editor.
+  </Accordion>
+  
+  <Accordion title="Scene graph" icon="sitemap">
+    The left panel shows a tree view of all objects, lights, and cameras in your scene. Click any object to select it and edit its properties in the right inspector panel.
+  </Accordion>
+  
+  <Accordion title="Keyboard shortcuts" icon="keyboard">
+    - `W` - Move tool
+    - `E` - Rotate tool
+    - `R` - Scale tool
+    - `Space` - Play/Stop
+    - `⌘Z` - Undo
+    - `⌘⇧Z` - Redo
+    - `Delete` - Remove object
+    - `⌘D` - Duplicate object
+  </Accordion>
+</AccordionGroup>
+
+## Tech stack
+
+G3Engine is built with modern web technologies:
+
+- **Next.js 16** with App Router for server-side rendering and social metadata
+- **Three.js** and **React Three Fiber** for declarative 3D rendering
+- **@react-three/drei** for transform controls and helper components
+- **@xyflow/react** (React Flow) for visual scripting nodes
+- **Zustand** for central state management
+- **Solana Web3.js** and **Wallet Adapter** for blockchain integration
+
+<CodeGroup>
+
+```json package.json
+{
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "@solana/web3.js": "^1.98.4",
+    "@xyflow/react": "^12.10.1",
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "three": "^0.183.2",
+    "zustand": "^5.0.11"
+  }
+}
+```
+
+</CodeGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Create your first scene"
+    icon="wand-magic-sparkles"
+    href="/quickstart"
+  >
+    Follow the quickstart guide to build a simple 3D platformer
+  </Card>
+  <Card
+    title="Set up your environment"
+    icon="terminal"
+    href="/installation"
+  >
+    Install dependencies and run the dev server
+  </Card>
+</CardGroup>

@@ -1,0 +1,272 @@
+---
+title: 'Materials'
+description: 'Material system types for PBR rendering in G3Engine'
+---
+
+## Overview
+
+G3Engine uses a Physically Based Rendering (PBR) material system that provides realistic lighting and surface properties.
+
+## MaterialProps
+
+The core material interface that defines all visual properties of scene objects.
+
+```typescript
+export interface MaterialProps {
+    color: string;
+    roughness: number;
+    metalness: number;
+    emissive?: string;
+    emissiveIntensity?: number;
+    opacity?: number;
+    transparent?: boolean;
+}
+```
+
+### Base Properties
+
+<ResponseField name="color" type="string" required>
+  Base color of the material in hex format (e.g., "#6366f1", "#ff0000")
+  
+  This is the primary color of the object under white light.
+</ResponseField>
+
+<ResponseField name="roughness" type="number" required>
+  Surface roughness from 0.0 to 1.0
+  
+  - `0.0` - Perfectly smooth, mirror-like reflections
+  - `0.5` - Semi-rough surface
+  - `1.0` - Completely rough, diffuse surface
+</ResponseField>
+
+<ResponseField name="metalness" type="number" required>
+  Metallic property from 0.0 to 1.0
+  
+  - `0.0` - Non-metallic (dielectric) materials like plastic, wood, stone
+  - `0.5` - Partial metallic (rare, mostly for transitions)
+  - `1.0` - Pure metal like gold, silver, copper, steel
+</ResponseField>
+
+### Emissive Properties
+
+<ResponseField name="emissive" type="string">
+  Emissive (self-illuminating) color in hex format
+  
+  Makes the material glow with its own light. Commonly used for:
+  - Light bulbs
+  - Neon signs
+  - Magic effects
+  - UI elements
+</ResponseField>
+
+<ResponseField name="emissiveIntensity" type="number">
+  Intensity multiplier for emissive glow
+  
+  Range typically 0-10, though higher values are supported:
+  - `0.0` - No glow
+  - `1.0` - Normal glow
+  - `5.0+` - Very bright glow
+</ResponseField>
+
+### Transparency Properties
+
+<ResponseField name="transparent" type="boolean">
+  Enables transparency for the material
+  
+  Must be set to `true` for `opacity` to have any effect.
+</ResponseField>
+
+<ResponseField name="opacity" type="number">
+  Opacity level from 0.0 to 1.0
+  
+  Only works when `transparent: true`:
+  - `0.0` - Fully transparent (invisible)
+  - `0.5` - Semi-transparent
+  - `1.0` - Fully opaque
+</ResponseField>
+
+---
+
+## Material Presets
+
+Common material configurations for different surface types.
+
+### Plastics and Polymers
+
+<CodeGroup>
+
+```typescript Glossy Plastic
+const glossyPlastic: MaterialProps = {
+  color: '#6366f1',
+  roughness: 0.3,
+  metalness: 0.0
+};
+```
+
+```typescript Matte Plastic
+const mattePlastic: MaterialProps = {
+  color: '#ef4444',
+  roughness: 0.8,
+  metalness: 0.0
+};
+```
+
+</CodeGroup>
+
+### Metals
+
+<CodeGroup>
+
+```typescript Gold
+const gold: MaterialProps = {
+  color: '#ffd700',
+  roughness: 0.2,
+  metalness: 1.0
+};
+```
+
+```typescript Brushed Aluminum
+const brushedAluminum: MaterialProps = {
+  color: '#c0c0c0',
+  roughness: 0.5,
+  metalness: 1.0
+};
+```
+
+```typescript Copper
+const copper: MaterialProps = {
+  color: '#b87333',
+  roughness: 0.3,
+  metalness: 1.0
+};
+```
+
+</CodeGroup>
+
+### Glass and Transparent Materials
+
+<CodeGroup>
+
+```typescript Clear Glass
+const clearGlass: MaterialProps = {
+  color: '#ffffff',
+  roughness: 0.0,
+  metalness: 0.0,
+  opacity: 0.2,
+  transparent: true
+};
+```
+
+```typescript Frosted Glass
+const frostedGlass: MaterialProps = {
+  color: '#f0f0f0',
+  roughness: 0.5,
+  metalness: 0.0,
+  opacity: 0.4,
+  transparent: true
+};
+```
+
+</CodeGroup>
+
+### Emissive Materials
+
+<CodeGroup>
+
+```typescript Neon Sign
+const neonSign: MaterialProps = {
+  color: '#00ffff',
+  roughness: 0.5,
+  metalness: 0.0,
+  emissive: '#00ffff',
+  emissiveIntensity: 3.0
+};
+```
+
+```typescript Light Source
+const lightSource: MaterialProps = {
+  color: '#ffffff',
+  roughness: 1.0,
+  metalness: 0.0,
+  emissive: '#ffffff',
+  emissiveIntensity: 5.0
+};
+```
+
+```typescript Magic Crystal
+const magicCrystal: MaterialProps = {
+  color: '#9333ea',
+  roughness: 0.1,
+  metalness: 0.0,
+  emissive: '#c084fc',
+  emissiveIntensity: 2.0,
+  opacity: 0.6,
+  transparent: true
+};
+```
+
+</CodeGroup>
+
+---
+
+## PBR Guidelines
+
+### Roughness Values
+
+| Range | Appearance | Examples |
+|-------|------------|----------|
+| 0.0 - 0.2 | Mirror-like, sharp reflections | Polished metal, glass, water |
+| 0.2 - 0.5 | Semi-glossy | Glossy plastic, satin |
+| 0.5 - 0.8 | Semi-rough | Matte plastic, unpolished wood |
+| 0.8 - 1.0 | Completely diffuse | Concrete, fabric, rough stone |
+
+### Metalness Values
+
+<Warning>
+  In PBR, metalness should almost always be either 0 or 1. Values in between (like 0.5) are physically inaccurate and should only be used for artistic effects or transitions.
+</Warning>
+
+| Value | Type | Examples |
+|-------|------|----------|
+| 0.0 | Dielectric (non-metal) | Plastic, wood, stone, glass, skin |
+| 1.0 | Metallic | Gold, silver, copper, aluminum, steel |
+
+### Color Selection
+
+<Note>
+  For metallic materials, the `color` field represents the material's reflectance color:
+  - Gold: Yellowish tint (#ffd700)
+  - Copper: Reddish-brown (#b87333)
+  - Silver/Aluminum: Light gray (#c0c0c0)
+  
+  For non-metallic materials, `color` is the base albedo color under white light.
+</Note>
+
+---
+
+## Updating Materials
+
+Materials can be updated using the editor store:
+
+```typescript
+import { useEditorStore } from '@/store/editorStore';
+
+const updateMaterial = useEditorStore((state) => state.updateMaterial);
+
+// Update specific properties
+updateMaterial(objectId, {
+  roughness: 0.5,
+  metalness: 0.0
+});
+
+// Update color
+updateMaterial(objectId, {
+  color: '#ff0000'
+});
+
+// Make object glow
+updateMaterial(objectId, {
+  emissive: '#00ff00',
+  emissiveIntensity: 3.0
+});
+```

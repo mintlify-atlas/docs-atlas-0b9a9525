@@ -1,0 +1,648 @@
+---
+title: Adding Interactivity
+description: Master visual scripting in G3Engine to create complex game logic, animations, and player interactions
+---
+
+# Adding Interactivity
+
+G3Engine uses a powerful **visual scripting system** based on node graphs. Build complex game logic without writing code by connecting visual nodes.
+
+## Visual Scripting Fundamentals
+
+<Steps>
+
+### Understanding Nodes
+
+Nodes are the building blocks of game logic. Each node represents an action, event, or data operation.
+
+**Node Categories:**
+- **Event Nodes** (Red) - Start execution when something happens
+- **Action Nodes** (Blue) - Perform operations on objects
+- **Logic Nodes** (Gray) - Control flow (if/else, loops)
+- **Math Nodes** (Yellow) - Perform calculations
+- **Variable Nodes** (Green) - Get or set data
+- **Web3 Nodes** (Purple) - Blockchain operations
+
+### Node Anatomy
+
+```
+┌─────────────────────────┐
+│  🔀 Branch              │  ← Header (category color + icon + name)
+├─────────────────────────┤
+│ ◼️         │         ◻️ │  ← Execution pins (white squares)
+│ Condition  │     True   │  ← Data pins (colored circles)
+│            │    False   │
+└─────────────────────────┘
+   ↑ Inputs      Outputs ↑
+```
+
+**Pin Types:**
+- **White Square** (exec) - Execution flow
+- **Red Circle** (boolean) - True/False
+- **Green Circle** (float) - Decimal numbers
+- **Cyan Circle** (int) - Whole numbers
+- **Pink Circle** (string) - Text
+- **Yellow Circle** (vector) - 3D position {x, y, z}
+- **Blue Rounded** (object) - Scene object reference
+
+### Opening the Node Editor
+
+1. Click the **Bottom Panel** to expand it
+2. Switch to the **Node Editor** tab
+3. Click **➕ Add Node** to open the node palette
+4. Search or browse by category (Events, Actions, Logic, Math, Web3)
+
+</Steps>
+
+## Building Your First Interactive Behavior
+
+<Steps>
+
+### Example: Move Object on Key Press
+
+Let's make a cube move when you press the arrow keys.
+
+**Add Event Node:**
+1. Click **➕ Add Node**
+2. Search for "On Key Press"
+3. Click to add it to the graph
+
+```
+┌──────────────────────┐
+│ ⌨️ On Key Press      │
+├──────────────────────┤
+│              ◻️      │ exec-out
+│              Key ●   │ string (which key was pressed)
+└──────────────────────┘
+```
+
+**Add Action Node:**
+1. Click **➕ Add Node** again
+2. Search for "Move To"
+3. Add it to the graph
+
+```
+┌──────────────────────┐
+│ ➡️ Move To           │
+├──────────────────────┤
+│ ◼️              ◻️   │ exec in/out
+│ Target ●             │ object
+│ Position ●           │ vector
+│ Speed ●              │ float
+│              Done ◻️ │ exec (when complete)
+└──────────────────────┘
+```
+
+**Connect the Nodes:**
+1. Drag from the **exec-out** (white square) of "On Key Press"
+2. Connect to the **exec-in** of "Move To"
+3. The connection appears as a white line
+
+**Set Parameters:**
+1. Click the "Move To" node to select it
+2. In the node properties:
+   - **Target**: Select your cube from the dropdown
+   - **Position**: Set to `{x: 2, y: 0.5, z: 0}`
+   - **Speed**: Set to `1.0`
+
+Now when you press a key, the cube moves to the target position!
+
+</Steps>
+
+## Common Event Nodes
+
+### Event Begin Play
+
+Fires once when the game starts.
+
+```
+┌──────────────────────┐
+│ ⚡ Event Begin Play  │
+├──────────────────────┤
+│              ◻️      │ exec-out
+└──────────────────────┘
+```
+
+**Use cases:**
+- Initialize game state
+- Spawn starting objects
+- Set up the scene
+- Play background music
+
+### Event Tick
+
+Fires every frame (60 times per second).
+
+```
+┌──────────────────────┐
+│ 🔄 Event Tick        │
+├──────────────────────┤
+│              ◻️      │ exec-out
+│         Delta Time ● │ float (time since last frame)
+└──────────────────────┘
+```
+
+**Use cases:**
+- Continuous movement
+- Rotation animations
+- Check conditions every frame
+- Update UI
+
+<Warning>
+Use Event Tick sparingly! Too much logic in Tick can slow down your game. Prefer event-driven logic when possible.
+</Warning>
+
+### On Key Press
+
+Fires when a keyboard key is pressed.
+
+```
+┌──────────────────────┐
+│ ⌨️ On Key Press      │
+├──────────────────────┤
+│              ◻️      │ exec-out
+│              Key ●   │ string (e.g., "ArrowUp")
+└──────────────────────┘
+```
+
+**Common key names:**
+- `"ArrowUp"`, `"ArrowDown"`, `"ArrowLeft"`, `"ArrowRight"`
+- `"w"`, `"a"`, `"s"`, `"d"`
+- `"Space"`
+- `" Enter"`
+
+### On Click
+
+Fires when an object is clicked.
+
+```
+┌──────────────────────┐
+│ 👆 On Click          │
+├──────────────────────┤
+│              ◻️      │ exec-out
+│         Position ●   │ vector (click position)
+└──────────────────────┘
+```
+
+**Use cases:**
+- Clickable buttons
+- Selecting objects
+- Interactive objects
+- Point-and-click navigation
+
+### On Collision
+
+Fires when two objects collide.
+
+```
+┌──────────────────────┐
+│ 💥 On Collision      │
+├──────────────────────┤
+│              ◻️      │ exec-out
+│     Other Object ●   │ object (what we hit)
+└──────────────────────┘
+```
+
+**Use cases:**
+- Collecting items
+- Taking damage
+- Triggering events
+- Bounce/physics reactions
+
+## Common Action Nodes
+
+### Move To
+
+Move an object to a position over time.
+
+```
+┌──────────────────────┐
+│ ➡️ Move To           │
+├──────────────────────┤
+│ ◼️              ◻️   │ exec
+│ Target ●             │
+│ Position ●           │
+│ Speed ●              │
+│              Done ◻️ │
+└──────────────────────┘
+```
+
+**Parameters:**
+- **Target**: The object to move
+- **Position**: Destination {x, y, z}
+- **Speed**: Movement speed (units per second)
+
+**Example:**
+```json
+{
+  "target": "Player",
+  "position": { "x": 5, "y": 0.5, "z": 0 },
+  "speed": 2.0
+}
+```
+
+### Rotate
+
+Rotate an object by degrees.
+
+```
+┌──────────────────────┐
+│ 🔄 Rotate            │
+├──────────────────────┤
+│ ◼️              ◻️   │
+│ Target ●             │
+│ Degrees ●            │
+└──────────────────────┘
+```
+
+**Use case:** Spinning collectibles, rotating platforms, character turning
+
+### Spawn Object
+
+Create a new object in the scene.
+
+```
+┌──────────────────────┐
+│ ✨ Spawn Object      │
+├──────────────────────┤
+│ ◼️              ◻️   │
+│ Type ●               │
+│ Position ●           │
+│            Object ●  │ (the spawned object)
+└──────────────────────┘
+```
+
+**Use cases:**
+- Spawn enemies
+- Create projectiles
+- Drop items
+- Particle effects
+
+### Destroy
+
+Remove an object from the scene.
+
+```
+┌──────────────────────┐
+│ 💀 Destroy           │
+├──────────────────────┤
+│ ◼️              ◻️   │
+│ Target ●             │
+└──────────────────────┘
+```
+
+**Use cases:**
+- Remove collected items
+- Destroy defeated enemies
+- Clear temporary objects
+
+### Set Visible
+
+Show or hide an object.
+
+```
+┌──────────────────────┐
+│ 👁️ Set Visible       │
+├──────────────────────┤
+│ ◼️              ◻️   │
+│ Target ●             │
+│ Visible ●            │ boolean
+└──────────────────────┘
+```
+
+**Use cases:**
+- Hidden doors/passages
+- Collectible indicators
+- UI elements
+- Secret areas
+
+### Play Sound
+
+Play an audio clip.
+
+```
+┌──────────────────────┐
+│ 🔊 Play Sound        │
+├──────────────────────┤
+│ ◼️              ◻️   │
+│ Sound ●              │ string (sound name)
+│ Volume ●             │ float (0.0-1.0)
+└──────────────────────┘
+```
+
+## Logic and Flow Control
+
+### Branch (If/Else)
+
+Conditional execution based on a boolean.
+
+```
+┌──────────────────────┐
+│ 🔀 Branch            │
+├──────────────────────┤
+│ ◼️              ◻️   │ True
+│ Condition ●          │
+│              ◻️      │ False
+└──────────────────────┘
+```
+
+**Example: Only move if player has key**
+
+1. Add "Branch" node
+2. Connect condition to "Has Key" variable
+3. Connect True output to "Move To" (open door)
+4. Connect False output to "Print String" ("You need a key!")
+
+### Sequence
+
+Execute multiple actions in order.
+
+```
+┌──────────────────────┐
+│ 📋 Sequence          │
+├──────────────────────┤
+│ ◼️              ◻️   │ Then 0
+│              ◻️      │ Then 1
+│              ◻️      │ Then 2
+└──────────────────────┘
+```
+
+**Use case:**
+Trigger multiple things from one event:
+1. Play sound
+2. Spawn particle effect
+3. Award points
+
+### Delay
+
+Wait for a duration before continuing.
+
+```
+┌──────────────────────┐
+│ ⏱️ Delay             │
+├──────────────────────┤
+│ ◼️              ◻️   │ Completed
+│ Seconds ●            │ float
+└──────────────────────┘
+```
+
+**Example: Timed door**
+1. On trigger: Open door
+2. Delay 5 seconds
+3. Close door
+
+### For Loop
+
+Repeat an action N times.
+
+```
+┌──────────────────────┐
+│ 🔁 For Loop          │
+├──────────────────────┤
+│ ◼️              ◻️   │ Loop Body
+│ Count ●              │
+│            Index ●   │ (current iteration 0, 1, 2...)
+│         Completed ◻️ │
+└──────────────────────┘
+```
+
+**Example: Spawn 10 enemies**
+1. For Loop with Count = 10
+2. Loop Body → Spawn Enemy
+3. Use Index to offset position
+
+## Math and Variables
+
+### Get Position
+
+Read an object's current position.
+
+```
+┌──────────────────────┐
+│ 📍 Get Position      │
+├──────────────────────┤
+│ Target ●             │
+│         Position ●   │ vector
+└──────────────────────┘
+```
+
+### Add
+
+Add two numbers.
+
+```
+┌──────────────────────┐
+│ ➕ Add               │
+├──────────────────────┤
+│ A ●                  │
+│ B ●                  │
+│          Result ●    │
+└──────────────────────┘
+```
+
+### Compare
+
+Compare two values.
+
+```
+┌──────────────────────┐
+│ ⚖️ Compare           │
+├──────────────────────┤
+│ A ●                  │
+│ B ●                  │
+│         A > B ●      │ boolean
+│         A = B ●      │ boolean
+│         A < B ●      │ boolean
+└──────────────────────┘
+```
+
+**Example: Check if score > 100**
+1. Compare: A = score variable, B = 100
+2. Use A > B output in a Branch
+3. If true: Show victory screen
+
+### Random Float
+
+Generate a random number.
+
+```
+┌──────────────────────┐
+│ 🎲 Random Float      │
+├──────────────────────┤
+│ Min ●                │
+│ Max ●                │
+│          Value ●     │
+└──────────────────────┘
+```
+
+**Use case:** Random spawn positions, random enemy behavior, procedural generation
+
+## Complex Example: Collectible System
+
+<Steps>
+
+### Goal
+
+Create collectible coins that:
+- Spin continuously
+- Play a sound when collected
+- Award 10 points
+- Disappear when collected
+
+### Setup
+
+1. Add a **Sphere** to the scene (this is your coin)
+2. Name it "Collectible_Coin"
+3. Set material to gold color (#ffd700)
+4. Add emissive glow for visibility
+
+### Add Continuous Rotation
+
+**Nodes:**
+1. **Event Tick**
+2. **Rotate**
+
+**Connections:**
+- Event Tick (exec-out) → Rotate (exec-in)
+- Set Rotate target to "Collectible_Coin"
+- Set Degrees to 2 (rotates 2° per frame = smooth spin)
+
+### Add Collection Logic
+
+**Nodes:**
+1. **On Collision** (attached to coin)
+2. **Branch**
+3. **Sequence**
+4. **Play Sound**
+5. **Add** (math node)
+6. **Set Variable** (for score)
+7. **Destroy**
+
+**Connections:**
+1. On Collision (exec-out) → Branch (exec-in)
+2. Branch condition: Check if Other Object = Player
+3. Branch True → Sequence
+4. Sequence Then 0 → Play Sound ("coin_collect")
+5. Sequence Then 1 → Add (A = current score, B = 10)
+6. Add Result → Set Variable (score)
+7. Sequence Then 2 → Destroy (target = Collectible_Coin)
+
+### The Complete Graph
+
+```
+[Event Tick] ──→ [Rotate (Coin, 2°)]
+
+[On Collision]
+   │
+   └──→ [Branch (Other = Player?)]
+          │
+          True ──→ [Sequence]
+                     ├─ Then 0 ──→ [Play Sound]
+                     ├─ Then 1 ──→ [Add] ──→ [Set Score]
+                     └─ Then 2 ──→ [Destroy Coin]
+```
+
+</Steps>
+
+## Tips for Visual Scripting
+
+<CardGroup cols={2}>
+
+<Card title="Keep It Organized" icon="sitemap">
+Arrange nodes left-to-right (events → logic → actions). Use the minimap to navigate large graphs.
+</Card>
+
+<Card title="Color Coding" icon="palette">
+Node headers are colored by category. Use this to quickly identify node types.
+</Card>
+
+<Card title="Test Incrementally" icon="flask">
+Test each node connection immediately. Don't build large graphs without testing.
+</Card>
+
+<Card title="Use Sequence" icon="list">
+When one event should trigger multiple actions, use Sequence instead of multiple connections.
+</Card>
+
+</CardGroup>
+
+## Debugging Visual Scripts
+
+<AccordionGroup>
+
+<Accordion title="Nothing happens when I press Play">
+Check that:
+- Your Event node is present (Begin Play, Tick, Key Press, etc.)
+- Execution connections (white lines) are complete
+- Target objects are correctly assigned
+- Objects are visible in the scene
+</Accordion>
+
+<Accordion title="Nodes won't connect">
+Pin types must match:
+- Exec (white square) only connects to exec
+- Data pins connect to matching types (green to green, etc.)
+- Some conversions are automatic (int to float)
+</Accordion>
+
+<Accordion title="Action happens too fast or too slow">
+- Check Delta Time usage in Tick events
+- Adjust Speed parameters
+- Use Delay nodes to pace actions
+- Lower Rotate degrees for slower spinning
+</Accordion>
+
+<Accordion title="Can't find a node">
+Use the search bar in the node palette. Node names are descriptive ("Move To", "Play Sound", etc.)
+</Accordion>
+
+</AccordionGroup>
+
+## Advanced Patterns
+
+### State Machine
+
+Use variables to track game state:
+
+```
+State: "menu" → "playing" → "game_over"
+
+On Begin Play:
+  Set State = "menu"
+  
+On Key Press (Space):
+  Branch (State = "menu")
+    True → Set State = "playing"
+           Start Game
+```
+
+### Timer System
+
+```
+[Event Tick]
+   │
+   └→ [Add (Time += Delta)]
+         │
+         └→ [Compare (Time > 60)]
+               │
+               True → [Game Over]
+```
+
+### Health System
+
+```
+[On Collision (with Enemy)]
+   │
+   └→ [Add (Health -= 10)]
+         │
+         └→ [Compare (Health <= 0)]
+               │
+               True → [Player Death]
+               False → [Play Hurt Sound]
+```
+
+## Next Steps
+
+- [Web3 Wallet Setup](/guides/web3-wallet-setup) - Add blockchain features with Web3 nodes
+- [Publishing Games](/guides/publishing-games) - Deploy your interactive game
+- [Creating Your First Game](/guides/creating-your-first-game) - Review the basics

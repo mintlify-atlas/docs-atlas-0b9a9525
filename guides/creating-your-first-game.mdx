@@ -1,0 +1,256 @@
+---
+title: Creating Your First Game
+description: Build your first 3D game in G3Engine from scratch with this step-by-step tutorial
+---
+
+# Creating Your First Game
+
+This guide walks you through creating your first interactive 3D game in G3Engine. You'll learn the fundamentals of the editor, scene manipulation, and basic interactivity.
+
+## Prerequisites
+
+Before you begin:
+- Signed into G3Engine (via Email or Social login)
+- Access to the Editor dashboard
+
+## What You'll Build
+
+A simple 3D scene with a cube that moves when you press a key - the foundation for any interactive game.
+
+<Steps>
+
+### Create a New Project
+
+1. From your dashboard, click **New Project**
+2. Select **Blank 3D Canvas** (or choose a template like "3D Platformer" to start with pre-built assets)
+3. Your editor will open with an empty scene
+
+### Understanding the Editor Layout
+
+The G3Engine editor uses a canvas-first design with floating panels:
+
+- **Left Panel**: Scene Graph (tree view of all objects, lights, cameras)
+- **Bottom Panel**: Asset Library for drag-and-drop objects
+- **Right Panel**: Inspector showing properties of selected objects
+- **Top Bar**: Global controls (Play/Stop, Undo/Redo, Web3, Publish)
+
+The 3D viewport occupies the full background, letting you focus on your creation.
+
+### Add Your First 3D Object
+
+1. Open the **Asset Library** at the bottom of the screen
+2. Click or drag a **Cube** from the primitives section into the viewport
+3. The cube appears at the scene origin (0, 0.5, 0)
+
+You can also add objects by:
+- Clicking the asset card once to spawn it at the origin
+- Dragging the asset card into the 3D viewport
+
+Available primitive shapes:
+- Cube
+- Sphere
+- Cylinder
+- Plane (useful for ground)
+- Cone
+- Torus
+
+### Position the Object
+
+With your cube selected:
+
+1. Use the **transform gizmo** (colored arrows) to drag the cube in 3D space
+2. Or use the **Right Panel** Inspector to set precise coordinates:
+
+```json
+{
+  "position": { "x": 0, "y": 0.5, "z": 0 },
+  "rotation": { "x": 0, "y": 0, "z": 0 },
+  "scale": { "x": 1, "y": 1, "z": 1 }
+}
+```
+
+**Transform Mode Shortcuts** (Top Bar):
+- **W** - Position/Translate mode (move arrows)
+- **E** - Rotation mode (rotation rings)
+- **R** - Scale mode (scale handles)
+
+### Customize the Appearance
+
+In the Right Panel Inspector, customize your cube's material:
+
+1. **Color**: Click the color picker to choose a new color (default: `#6366f1`)
+2. **Roughness**: 0.0 (mirror-like) to 1.0 (matte). Try `0.4`
+3. **Metalness**: 0.0 (non-metal) to 1.0 (fully metallic). Try `0.1`
+4. **Emissive**: Make objects glow by setting an emissive color and intensity
+
+Example material settings:
+```json
+{
+  "color": "#6366f1",
+  "roughness": 0.4,
+  "metalness": 0.1,
+  "opacity": 1.0,
+  "transparent": false
+}
+```
+
+### Add Lighting
+
+Every scene needs light! Add basic lighting:
+
+1. From the Asset Library, add an **Ambient Light** (provides base lighting for the whole scene)
+2. Add a **Directional Light** (simulates sunlight from a specific direction)
+3. Add a **Point Light** (emits light from a single point in all directions)
+
+In the Inspector, you can adjust:
+- **Light Intensity**: Brightness (default: 1)
+- **Light Color**: The color of the light
+
+<Note>
+G3Engine automatically adds default lighting to new scenes, but you can customize or replace it.
+</Note>
+
+### Add Interactivity with Visual Scripting
+
+Now make your cube interactive using the node-based visual scripting system:
+
+1. Click the **Bottom Panel** to expand the **Node Editor**
+2. Click **➕ Add Node** in the top-left corner
+3. Search for and add these nodes:
+   - **On Key Press** (Event category)
+   - **Move To** (Action category)
+
+4. Connect the nodes:
+   - Drag from the **exec output** (white square) of "On Key Press"
+   - Connect to the **exec input** of "Move To"
+   - Connect the cube object to the "Target" input of "Move To"
+
+5. Set the **Position** input on "Move To" to where you want the cube to go
+
+Your first interactive behavior is complete!
+
+<Tip>
+**Visual Scripting Pin Types:**
+- White square = Execution flow
+- Red circle = Boolean
+- Green circle = Float (decimal number)
+- Blue circle = Integer
+- Pink circle = String (text)
+- Yellow circle = Vector (3D position)
+- Blue rounded = Object reference
+</Tip>
+
+### Test Your Game
+
+1. Click **Play** in the Top Bar (or press spacebar)
+2. The UI panels hide, giving you a fullscreen preview
+3. Press the key you configured (e.g., Arrow key)
+4. Watch your cube move!
+5. Click **Stop** to return to the editor
+
+During Play mode:
+- The editor UI automatically hides
+- Your visual scripts execute in real-time
+- You can test interactions immediately
+
+### Save Your Work
+
+G3Engine auto-saves your project, but you can also:
+
+1. Export the scene manually via the File menu
+2. Your scene is stored as JSON with this structure:
+
+```json
+{
+  "version": 1,
+  "exportedAt": "2026-03-04T10:30:00.000Z",
+  "objects": [
+    {
+      "id": "uuid-here",
+      "name": "Cube 1",
+      "type": "box",
+      "position": { "x": 0, "y": 0.5, "z": 0 },
+      "rotation": { "x": 0, "y": 0, "z": 0 },
+      "scale": { "x": 1, "y": 1, "z": 1 },
+      "material": {
+        "color": "#6366f1",
+        "roughness": 0.4,
+        "metalness": 0.1
+      },
+      "visible": true
+    }
+  ],
+  "metadata": {
+    "objectCount": 1,
+    "hasLights": true,
+    "hasWeb3": false
+  }
+}
+```
+
+### Next Steps
+
+Congratulations! You've created your first interactive 3D game. 
+
+Explore further:
+- [3D Scene Setup](/guides/3d-scene-setup) - Advanced scene design techniques
+- [Adding Interactivity](/guides/adding-interactivity) - Complex visual scripting patterns
+- [Publishing Games](/guides/publishing-games) - Share your creation with the world
+
+</Steps>
+
+## Common Issues
+
+<AccordionGroup>
+
+<Accordion title="Object appears completely black">
+You need to add lighting to your scene. Add an Ambient Light and a Directional Light from the Asset Library.
+</Accordion>
+
+<Accordion title="Transform gizmo not showing">
+Make sure an object is selected by clicking it in the viewport or Scene Graph. Check that you're in the correct transform mode (W, E, or R).
+</Accordion>
+
+<Accordion title="Visual script nodes won't connect">
+Pin types must be compatible. Check that you're connecting matching types (e.g., exec to exec, float to float). Execution pins are white squares, data pins are colored circles.
+</Accordion>
+
+<Accordion title="Play mode shows nothing">
+Check that your camera is positioned correctly in the scene. The default camera looks at the origin (0, 0, 0) from position (0, 5, 10).
+</Accordion>
+
+</AccordionGroup>
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| **W** | Translate/Move mode |
+| **E** | Rotate mode |
+| **R** | Scale mode |
+| **Space** | Play/Stop |
+| **Cmd/Ctrl + Z** | Undo |
+| **Cmd/Ctrl + Shift + Z** | Redo |
+| **Delete** | Remove selected object |
+
+## Tips for Success
+
+<CardGroup cols={2}>
+
+<Card title="Start Simple" icon="cube">
+Begin with basic shapes and simple interactions. You can always add complexity later.
+</Card>
+
+<Card title="Use the Scene Graph" icon="sitemap">
+Name your objects descriptively in the Scene Graph (Left Panel) to stay organized as your scene grows.
+</Card>
+
+<Card title="Test Frequently" icon="play">
+Hit Play often to test your interactions. It's faster to catch issues early.
+</Card>
+
+<Card title="Learn Node Scripting" icon="diagram-project">
+Master a few node types at a time. Start with Events (Begin Play, Key Press) and Actions (Move, Rotate).
+</Card>
+
+</CardGroup>

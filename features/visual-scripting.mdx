@@ -1,0 +1,705 @@
+---
+title: 'Visual Scripting'
+description: 'Build game logic with Blueprint-style node-based programming'
+icon: 'diagram-project'
+---
+
+G3Engine's Visual Scripting system lets you create complex game logic without writing code. Using a Blueprint-style node graph, you can connect events to actions, add conditional logic, and integrate Web3 features visually.
+
+## Overview
+
+The Node Editor is powered by React Flow and provides a professional node-based programming interface similar to Unreal Engine's Blueprints.
+
+<Note>
+Visual scripts compile to executable callbacks that run in your game's main loop.
+</Note>
+
+## Node Graph Interface
+
+The node editor provides a full-featured graph editing experience:
+
+### Navigation Controls
+
+- **Pan**: Click and drag the background
+- **Zoom**: Scroll wheel to zoom in/out
+- **Fit View**: Automatically frame all nodes
+- **Snap to Grid**: 16x16 pixel grid for clean layouts
+
+### Visual Features
+
+<Tabs>
+  <Tab title="Background">
+    Dotted grid background with configurable spacing and subtle coloring:
+    ```typescript
+    <Background
+      variant={BackgroundVariant.Dots}
+      gap={20}
+      size={1}
+      color="rgba(255,255,255,0.04)"
+    />
+    ```
+  </Tab>
+  <Tab title="MiniMap">
+    Bird's-eye view of entire graph in bottom-right corner:
+    - Node colors match category
+    - Current viewport highlighted
+    - Click to jump to areas
+  </Tab>
+  <Tab title="Controls">
+    Zoom controls in bottom-left:
+    - Zoom in/out buttons
+    - Fit view button
+    - Interactive zoom slider
+  </Tab>
+</Tabs>
+
+## Node Anatomy
+
+Every node follows a consistent Blueprint-style structure:
+
+```typescript
+interface BlueprintNodeData {
+  label: string;        // Node title
+  category: string;     // Color theme (event, action, logic, etc.)
+  icon: string;         // Emoji icon
+  description: string;  // Tooltip text
+  inputs: PinDef[];     // Left-side input pins
+  outputs: PinDef[];    // Right-side output pins
+  compact?: boolean;    // Condensed layout for utility nodes
+}
+```
+
+### Pin System
+
+Nodes connect via typed pins (handles):
+
+```typescript
+interface PinDef {
+  id: string;      // Unique identifier
+  label: string;   // Display name
+  type: string;    // Data type (exec, boolean, float, int, string, vector, object)
+}
+```
+
+### Pin Types & Colors
+
+| Type | Color | Shape | Usage |
+|------|-------|-------|-------|
+| `exec` | White | Square | Execution flow |
+| `boolean` | Red | Circle | True/false values |
+| `float` | Green | Circle | Decimal numbers |
+| `int` | Cyan | Circle | Whole numbers |
+| `string` | Pink | Circle | Text data |
+| `vector` | Yellow | Circle | Position/direction (x,y,z) |
+| `object` | Blue | Circle | Game object references |
+| `any` | Gray | Circle | Accepts any type |
+
+```typescript
+// Pin colors from NodeEditor.tsx:26-34
+const pinColors: Record<string, string> = {
+  exec: '#ffffff',
+  boolean: '#cc0000',
+  float: '#00cc88',
+  int: '#06b6d4',
+  string: '#f472b6',
+  vector: '#eab308',
+  object: '#3b82f6',
+  any: '#9ca3af',
+};
+```
+
+<Note>
+Execution pins use square shapes to visually distinguish control flow from data flow.
+</Note>
+
+## Node Categories
+
+Nodes are organized into color-coded categories:
+
+### Events (Red)
+
+Trigger points for game logic:
+
+<Tabs>
+  <Tab title="Event Begin Play">
+    Fires once when the game starts.
+    
+    **Outputs:**
+    - Exec (white square)
+    
+    ```typescript
+    {
+      label: 'Event Begin Play',
+      category: 'event',
+      icon: '⚡',
+      outputs: [{ id: 'exec-out', label: '', type: 'exec' }]
+    }
+    ```
+  </Tab>
+  <Tab title="Event Tick">
+    Fires every frame.
+    
+    **Outputs:**
+    - Exec (white square)
+    - Delta Time (float) - Seconds since last frame
+    
+    Use for continuous updates like movement, animations, timers.
+  </Tab>
+  <Tab title="On Key Press">
+    Fires when a keyboard key is pressed.
+    
+    **Outputs:**
+    - Exec (white square)
+    - Key (string) - Which key was pressed
+    
+    Perfect for player input handling.
+  </Tab>
+  <Tab title="On Collision">
+    Fires when two physics objects collide.
+    
+    **Outputs:**
+    - Exec (white square)
+    - Other Object (object) - What we collided with
+    
+    Essential for hit detection, pickup collection.
+  </Tab>
+  <Tab title="On Click">
+    Fires when an object is clicked.
+    
+    **Outputs:**
+    - Exec (white square)
+    - Position (vector) - World position of click
+    
+    Great for UI buttons, interactive objects.
+  </Tab>
+</Tabs>
+
+### Actions (Blue)
+
+Operations that affect the game world:
+
+<Tabs>
+  <Tab title="Move To">
+    Move an object to a target position.
+    
+    **Inputs:**
+    - Exec In
+    - Target (object)
+    - Position (vector)
+    - Speed (float)
+    
+    **Outputs:**
+    - Exec Out - Continues immediately
+    - Done - Fires when movement completes
+  </Tab>
+  <Tab title="Rotate">
+    Rotate an object by degrees.
+    
+    **Inputs:**
+    - Exec In
+    - Target (object)
+    - Degrees (float)
+    
+    **Outputs:**
+    - Exec Out
+  </Tab>
+  <Tab title="Spawn Object">
+    Create a new object in the scene.
+    
+    **Inputs:**
+    - Exec In
+    - Type (string) - Object type to spawn
+    - Position (vector)
+    
+    **Outputs:**
+    - Exec Out
+    - Object (object) - Reference to spawned object
+  </Tab>
+  <Tab title="Play Sound">
+    Play an audio clip.
+    
+    **Inputs:**
+    - Exec In
+    - Sound (string) - Audio file path
+    - Volume (float) - 0.0 to 1.0
+    
+    **Outputs:**
+    - Exec Out
+  </Tab>
+</Tabs>
+
+### Logic (Gray)
+
+Control flow and conditionals:
+
+<Tabs>
+  <Tab title="Branch">
+    If/Else conditional.
+    
+    **Inputs:**
+    - Exec In
+    - Condition (boolean)
+    
+    **Outputs:**
+    - True - Executes if condition is true
+    - False - Executes if condition is false
+    
+    ```typescript
+    // Example: Check if player has key before opening door
+    [Has Key?] → [Branch] → True → [Open Door]
+                          → False → [Play Locked Sound]
+    ```
+  </Tab>
+  <Tab title="Sequence">
+    Execute multiple actions in order.
+    
+    **Inputs:**
+    - Exec In
+    
+    **Outputs:**
+    - Then 0 - Executes first
+    - Then 1 - Executes second
+    - Then 2 - Executes third
+  </Tab>
+  <Tab title="For Loop">
+    Repeat an action N times.
+    
+    **Inputs:**
+    - Exec In
+    - Count (int) - Number of iterations
+    
+    **Outputs:**
+    - Loop Body - Executes each iteration
+    - Index (int) - Current iteration (0 to Count-1)
+    - Completed - Fires after all iterations
+  </Tab>
+</Tabs>
+
+### Flow Control (Cyan)
+
+<Tabs>
+  <Tab title="Delay">
+    Wait for a duration before continuing.
+    
+    **Inputs:**
+    - Exec In
+    - Seconds (float)
+    
+    **Outputs:**
+    - Completed - Fires after delay
+    
+    Perfect for timed events, cooldowns, delayed responses.
+  </Tab>
+</Tabs>
+
+### Math (Yellow)
+
+Mathematical operations and comparisons:
+
+<Tabs>
+  <Tab title="Add">
+    Add two numbers.
+    
+    **Inputs:** A (float), B (float)
+    
+    **Outputs:** Result (float)
+  </Tab>
+  <Tab title="Multiply">
+    Multiply two numbers.
+    
+    **Inputs:** A (float), B (float)
+    
+    **Outputs:** Result (float)
+  </Tab>
+  <Tab title="Compare">
+    Compare two values.
+    
+    **Inputs:** A (float), B (float)
+    
+    **Outputs:**
+    - A > B (boolean)
+    - A = B (boolean)
+    - A < B (boolean)
+  </Tab>
+  <Tab title="Random Float">
+    Generate random number in range.
+    
+    **Inputs:** Min (float), Max (float)
+    
+    **Outputs:** Value (float)
+  </Tab>
+</Tabs>
+
+### Variables (Green)
+
+Data getters and setters:
+
+```typescript
+// Get Position node - compact layout
+{
+  label: 'Get Position',
+  category: 'variable',
+  icon: '📍',
+  inputs: [{ id: 'target', label: 'Target', type: 'object' }],
+  outputs: [{ id: 'position', label: 'Position', type: 'vector' }],
+  compact: true
+}
+```
+
+## Web3 Nodes (Purple)
+
+Blockchain integration nodes for Solana and Pump.fun:
+
+### Token Operations
+
+<Tabs>
+  <Tab title="🚀 Launch Token">
+    Launch a token on Pump.fun bonding curve.
+    
+    **Inputs:**
+    - Exec In
+    - Name (string)
+    - Symbol (string)
+    - Image URI (string)
+    
+    **Outputs:**
+    - Exec Out
+    - Token Mint (string)
+    - Tx Hash (string)
+  </Tab>
+  <Tab title="💰 Buy Token">
+    Buy tokens on Pump.fun.
+    
+    **Inputs:**
+    - Exec In
+    - Token Mint (string)
+    - SOL Amount (float)
+    - Slippage % (float)
+    
+    **Outputs:**
+    - Exec Out
+    - Tokens Received (float)
+    - Tx Hash (string)
+  </Tab>
+  <Tab title="💸 Sell Token">
+    Sell tokens on Pump.fun.
+    
+    **Inputs:**
+    - Exec In
+    - Token Mint (string)
+    - Token Amount (float)
+    - Slippage % (float)
+    
+    **Outputs:**
+    - Exec Out
+    - SOL Received (float)
+    - Tx Hash (string)
+  </Tab>
+</Tabs>
+
+### NFT Operations
+
+<Tabs>
+  <Tab title="🎨 Mint NFT">
+    Create an NFT from a game asset.
+    
+    **Inputs:**
+    - Exec In
+    - Name (string)
+    - Image URI (string)
+    - Attributes (object)
+    
+    **Outputs:**
+    - Exec Out
+    - Mint Address (string)
+    - Tx Hash (string)
+  </Tab>
+</Tabs>
+
+### Token Gating
+
+<Tabs>
+  <Tab title="🔐 Token Gate">
+    Check if player holds enough tokens.
+    
+    **Inputs:**
+    - Exec In
+    - Token Mint (string)
+    - Min Balance (float)
+    
+    **Outputs:**
+    - Has Access - Executes if balance >= min
+    - No Access - Executes if balance < min
+    - Balance (float) - Actual balance
+    
+    Perfect for premium content, VIP areas, token-gated features.
+  </Tab>
+</Tabs>
+
+### Utility Nodes
+
+<Tabs>
+  <Tab title="💎 Check Balance">
+    Get token/SOL balance (compact node).
+    
+    **Inputs:** Token Mint (string)
+    
+    **Outputs:** Balance (float)
+  </Tab>
+  <Tab title="📊 Get Token Price">
+    Query Pump.fun bonding curve price.
+    
+    **Inputs:** Token Mint (string)
+    
+    **Outputs:**
+    - Price in SOL (float)
+    - Market Cap (float)
+  </Tab>
+  <Tab title="🎁 Reward Player">
+    Give tokens as game reward.
+    
+    **Inputs:**
+    - Exec In
+    - Token Mint (string)
+    - Amount (float)
+    
+    **Outputs:**
+    - Exec Out
+    - Tx Hash (string)
+  </Tab>
+</Tabs>
+
+## Creating Connections
+
+Connect nodes by dragging from output pins to input pins:
+
+<Steps>
+  <Step title="Click Output Pin">
+    Click and hold on any output pin (right side of node).
+  </Step>
+  <Step title="Drag to Input">
+    Drag the connection line to a compatible input pin (left side of target node).
+  </Step>
+  <Step title="Release">
+    Release mouse to create connection. The edge animates and inherits the pin's color.
+  </Step>
+</Steps>
+
+```typescript
+// Connection handler from NodeEditor.tsx:758-780
+const onConnect = useCallback((params: Connection) => {
+  // Determine edge color from pin type
+  const sourceNode = nodes.find(n => n.id === params.source);
+  let strokeColor = '#5a5f6d';
+  
+  if (sourceNode) {
+    const data = sourceNode.data as BlueprintNodeData;
+    const pin = data.outputs.find(o => o.id === params.sourceHandle);
+    if (pin) strokeColor = pinColors[pin.type] || '#5a5f6d';
+  }
+  
+  setEdges((eds) => addEdge({
+    ...params,
+    animated: true,
+    style: { stroke: strokeColor, strokeWidth: 2 },
+    type: 'default',
+  }, eds));
+}, [setEdges, nodes]);
+```
+
+<Note>
+Edge colors automatically match the source pin type for easy visual tracing.
+</Note>
+
+## Adding Nodes
+
+Add nodes to your graph via the palette:
+
+<Steps>
+  <Step title="Open Palette">
+    Click "➕ Add Node" button in top-left corner.
+  </Step>
+  <Step title="Search or Browse">
+    - Type in search box to filter
+    - Click category tabs (Events, Actions, Logic, Math, Web3)
+  </Step>
+  <Step title="Select Node">
+    Click any node template to add it to the graph.
+  </Step>
+</Steps>
+
+The node palette shows:
+- **Icon** - Visual category indicator
+- **Node name** - In category color
+- **Description** - What the node does
+
+```typescript
+// Palette categories from NodeEditor.tsx:737-745
+const PALETTE_CATS = ['All', 'Events', 'Actions', 'Logic', 'Math', 'Web3'];
+const PALETTE_CAT_MAP: Record<string, string[]> = {
+  All: [],
+  Events: ['event'],
+  Actions: ['action'],
+  Logic: ['logic', 'flow'],
+  Math: ['math', 'variable'],
+  Web3: ['web3'],
+};
+```
+
+## Script Compilation
+
+Visual scripts compile to executable game logic:
+
+```typescript
+interface CompiledAction {
+  eventType: string;      // keyPress, click, start, update, walletConnect
+  eventLabel: string;     // Human-readable event name
+  actionType: string;     // moveCharacter, playSound, mintNFT, etc.
+  actionLabel: string;    // Human-readable action name
+  params: Record<string, unknown>;  // Node-specific parameters
+}
+
+interface CompiledScript {
+  actions: CompiledAction[];
+}
+```
+
+### Compilation Process
+
+<Steps>
+  <Step title="Graph Traversal">
+    The compiler walks all edges connecting nodes:
+    ```typescript
+    for (const edge of edges) {
+      const source = nodeMap.get(edge.source);
+      const target = nodeMap.get(edge.target);
+      // Pair source events with target actions
+    }
+    ```
+  </Step>
+  <Step title="Type Detection">
+    Node labels are analyzed to determine event and action types:
+    ```typescript
+    if (label.includes('key') || label.includes('wasd')) 
+      eventType = 'keyPress';
+    else if (label.includes('click')) 
+      eventType = 'click';
+    ```
+  </Step>
+  <Step title="Action Pairing">
+    Each edge creates a compiled action pairing an event with a response.
+  </Step>
+  <Step title="Callback Generation">
+    Compiled actions generate executable callbacks for the game loop.
+  </Step>
+</Steps>
+
+```typescript
+// From scriptCompiler.ts:29-85
+export function compileGraph(nodes: Node[], edges: Edge[]): CompiledScript {
+  const actions: CompiledAction[] = [];
+  
+  for (const edge of edges) {
+    const source = nodeMap.get(edge.source);
+    const target = nodeMap.get(edge.target);
+    
+    // Determine event and action types from labels
+    let eventType = 'unknown';
+    let actionType = 'unknown';
+    
+    // ... type detection logic ...
+    
+    actions.push({
+      eventType,
+      eventLabel: String((source.data as any)?.label || source.id),
+      actionType,
+      actionLabel: String((target.data as any)?.label || target.id),
+      params: {},
+    });
+  }
+  
+  return { actions };
+}
+```
+
+## Example Workflows
+
+### Basic Movement
+
+```
+[On Key Press] ──exec──> [Move To]
+      │                      ↑
+      └─── key ──> [Get Player Position]
+```
+
+### Collision Response
+
+```
+[On Collision] ──exec──> [Branch]
+      │                   ├─ true ──> [Play Sound] ──> [Destroy]
+      └─ other ──>       └─ false ──> [Bounce Back]
+              [Is Enemy?]
+```
+
+### Token-Gated Content
+
+```
+[On Click Door] ──exec──> [Token Gate]
+                            ├─ Has Access ──> [Open Door] ──> [Play Animation]
+                            └─ No Access ──> [Print "Locked"] ──> [Play Error Sound]
+```
+
+### NFT Reward System
+
+```
+[Event Begin Play] ──exec──> [Check Balance: GameToken]
+                                    │
+                                    └─ balance ──> [Compare > 1000]
+                                                        │
+                                                        └─ A > B ──> [Branch]
+                                                                        └─ true ──> [Mint NFT]
+```
+
+## Best Practices
+
+<Tabs>
+  <Tab title="Organization">
+    - Group related nodes together
+    - Use vertical space for parallel branches
+    - Keep execution flow left-to-right
+    - Add comments with Print String nodes
+  </Tab>
+  <Tab title="Performance">
+    - Avoid connecting to Event Tick unless necessary
+    - Use Delay nodes instead of rapid polling
+    - Cache object references in variables
+    - Limit For Loop iterations in real-time contexts
+  </Tab>
+  <Tab title="Debugging">
+    - Use Print String to log values
+    - Test branches with both True and False paths
+    - Verify Web3 nodes on devnet first
+    - Check browser console for compiled script output
+  </Tab>
+</Tabs>
+
+<Warning>
+Web3 nodes require a connected wallet to execute. Test on Solana devnet before mainnet deployment.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Web3 Integration" icon="link" href="/features/web3-integration">
+    Deep dive into blockchain nodes and token economy
+  </Card>
+  <Card title="3D Editor" icon="cube" href="/features/3d-editor">
+    Create objects to script in the 3D viewport
+  </Card>
+  <Card title="2D Editor" icon="grid-2" href="/features/2d-editor">
+    Script 2D sprite behaviors and interactions
+  </Card>
+  <Card title="Asset Library" icon="box-open" href="/features/asset-library">
+    Reference objects in your scripts
+  </Card>
+</CardGroup>

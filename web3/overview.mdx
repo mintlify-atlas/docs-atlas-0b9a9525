@@ -1,0 +1,156 @@
+---
+title: 'Web3 Overview'
+description: 'Add blockchain features to your game with multi-chain Web3 support'
+---
+
+## What is Web3 in G3Engine?
+
+G3Engine includes built-in Web3 features that let you add blockchain functionality to your games. Players can connect their crypto wallets, earn and spend tokens, collect NFTs, and interact with real blockchain economies—all without leaving your game.
+
+<Note>
+  Web3 features are optional. You can build traditional games without using any blockchain functionality.
+</Note>
+
+## Supported Blockchains
+
+G3Engine currently supports:
+
+- **Solana** - Fast, low-cost transactions perfect for gaming
+- **EVM Chains** - Ethereum, Polygon, BSC, and other EVM-compatible networks
+
+## Key Features
+
+### Wallet Connection
+Players connect their existing crypto wallets (Phantom, MetaMask, etc.) to your game. Once connected, they can:
+- View their token and NFT balances
+- Sign transactions directly in-game
+- Receive rewards to their wallet
+
+### Token Management
+Create game economies using crypto tokens:
+- Launch your own game token
+- Reward players with tokens for achievements
+- Let players buy in-game items with tokens
+- Set up token gates (require token ownership for access)
+
+### NFT Support
+Mint and manage NFTs for your game:
+- Create collectible items as NFTs
+- Reward players with unique NFT achievements
+- Check player NFT ownership for gated content
+- Display NFT collections in-game
+
+### Transaction History
+All blockchain interactions are tracked:
+- Token purchases and sales
+- NFT mints and transfers
+- Reward distributions
+- Transaction status (pending, confirmed, failed)
+
+## How It Works
+
+<Steps>
+  <Step title="Enable Web3">
+    Configure which blockchain networks your game supports in the Web3 settings panel.
+  </Step>
+  
+  <Step title="Connect Wallet">
+    Players connect their wallet when they first interact with Web3 features in your game.
+  </Step>
+  
+  <Step title="Build Game Logic">
+    Use the visual Blueprint editor to add Web3 nodes to your game logic—no coding required.
+  </Step>
+  
+  <Step title="Test & Deploy">
+    Test on devnet/testnet first, then switch to mainnet when ready for production.
+  </Step>
+</Steps>
+
+## Getting Started
+
+Choose your blockchain:
+
+<CardGroup cols={2}>
+  <Card title="Solana Integration" icon="coins" href="/web3/solana-integration">
+    Learn how to integrate Solana wallets and tokens
+  </Card>
+  
+  <Card title="EVM Integration" icon="ethereum" href="/web3/evm-integration">
+    Connect to Ethereum and EVM-compatible chains
+  </Card>
+</CardGroup>
+
+<CardGroup cols={2}>
+  <Card title="Token Management" icon="circle-dollar" href="/web3/token-management">
+    Create and manage game tokens
+  </Card>
+  
+  <Card title="NFT Support" icon="image" href="/web3/nft-support">
+    Mint and use NFTs in your game
+  </Card>
+</CardGroup>
+
+## Example Use Cases
+
+**Play-to-Earn Game**
+```typescript
+// Players earn tokens for completing levels
+const economy: GameEconomyConfig = {
+  rewardTokenMint: "YourTokenMintAddress",
+  rewardPerLevel: 10,
+  tipJarEnabled: true,
+  itemPrices: []
+}
+```
+
+**NFT Collectible Game**
+```typescript
+// Mint unique NFT rewards for achievements
+const nft: NFTInfo = {
+  mint: "GeneratedMintAddress",
+  name: "Legendary Sword",
+  imageUri: "https://your-cdn.com/sword.png",
+  collection: "GameItems",
+  attributes: [
+    { trait_type: "Rarity", value: "Legendary" },
+    { trait_type: "Attack", value: "100" }
+  ]
+}
+```
+
+**Token-Gated Content**
+```typescript
+// Require players to hold tokens to access premium areas
+// This is handled automatically by the Token Gate node in Blueprints
+```
+
+<Warning>
+  Always test Web3 features on devnet/testnet before deploying to mainnet. Real money is involved once you go live.
+</Warning>
+
+## Network Selection
+
+G3Engine supports multiple networks per blockchain:
+
+| Network | Purpose | Recommended For |
+|---------|---------|----------------|
+| Solana Devnet | Testing | Development |
+| Solana Mainnet | Production | Live games |
+| Ethereum Goerli | Testing | Development |
+| Ethereum Mainnet | Production | Live games (high gas fees) |
+| Polygon | Production | Live games (lower fees) |
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Solana Setup" href="/web3/solana-integration">
+    Configure Solana wallets
+  </Card>
+  <Card title="Token Economy" href="/web3/token-management">
+    Design your game economy
+  </Card>
+  <Card title="NFT Rewards" href="/web3/nft-support">
+    Create NFT collectibles
+  </Card>
+</CardGroup>

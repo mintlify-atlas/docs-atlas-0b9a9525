@@ -1,0 +1,263 @@
+---
+title: 'Scene Objects'
+description: 'TypeScript types for scene objects, transforms, and materials in G3Engine'
+---
+
+## Overview
+
+These types define the core data structures for scene objects in G3Engine, including geometry, transforms, materials, and lighting.
+
+## SceneObject
+
+Represents a complete 3D object in the scene with all its properties.
+
+```typescript
+export interface SceneObject {
+    id: string;
+    name: string;
+    type: ObjectType;
+    position: Vec3;
+    rotation: Vec3;
+    scale: Vec3;
+    material: MaterialProps;
+    visible: boolean;
+    lightIntensity?: number;
+    lightColor?: string;
+}
+```
+
+### Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the object (UUID v4)
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Display name of the object in the scene hierarchy
+</ResponseField>
+
+<ResponseField name="type" type="ObjectType" required>
+  Type of 3D object or light. See [ObjectType](#objecttype)
+</ResponseField>
+
+<ResponseField name="position" type="Vec3" required>
+  World position of the object. See [Vec3](#vec3)
+</ResponseField>
+
+<ResponseField name="rotation" type="Vec3" required>
+  Rotation in radians (Euler angles) around X, Y, Z axes. See [Vec3](#vec3)
+</ResponseField>
+
+<ResponseField name="scale" type="Vec3" required>
+  Scale multiplier for each axis. See [Vec3](#vec3)
+</ResponseField>
+
+<ResponseField name="material" type="MaterialProps" required>
+  Material properties defining the object's appearance. See [MaterialProps](#materialprops)
+</ResponseField>
+
+<ResponseField name="visible" type="boolean" required>
+  Whether the object is visible in the scene
+</ResponseField>
+
+<ResponseField name="lightIntensity" type="number">
+  Light intensity for light objects only. Range typically 0-10
+</ResponseField>
+
+<ResponseField name="lightColor" type="string">
+  Light color for light objects only (hex format, e.g., "#ffffff")
+</ResponseField>
+
+---
+
+## ObjectType
+
+Defines the available geometry and light types.
+
+```typescript
+export type ObjectType = 
+  | 'box' 
+  | 'sphere' 
+  | 'cylinder' 
+  | 'plane' 
+  | 'cone' 
+  | 'torus' 
+  | 'pointLight' 
+  | 'directionalLight' 
+  | 'ambientLight' 
+  | 'camera';
+```
+
+### Geometry Types
+
+- `box` - Cube/box mesh
+- `sphere` - Spherical mesh
+- `cylinder` - Cylindrical mesh
+- `plane` - Flat plane mesh
+- `cone` - Cone mesh
+- `torus` - Torus/donut mesh
+
+### Light Types
+
+- `pointLight` - Point light (emits in all directions)
+- `directionalLight` - Directional light (parallel rays)
+- `ambientLight` - Ambient light (uniform lighting)
+
+### Camera
+
+- `camera` - Camera object for viewpoint control
+
+---
+
+## Vec3
+
+Three-component vector used for position, rotation, and scale.
+
+```typescript
+export interface Vec3 {
+    x: number;
+    y: number;
+    z: number;
+}
+```
+
+### Properties
+
+<ResponseField name="x" type="number" required>
+  X-axis component
+</ResponseField>
+
+<ResponseField name="y" type="number" required>
+  Y-axis component
+</ResponseField>
+
+<ResponseField name="z" type="number" required>
+  Z-axis component
+</ResponseField>
+
+### Usage Examples
+
+<CodeGroup>
+
+```typescript Position
+const position: Vec3 = { x: 0, y: 1.5, z: -3 };
+```
+
+```typescript Rotation
+// Rotation in radians
+const rotation: Vec3 = { 
+  x: Math.PI / 4,  // 45 degrees around X
+  y: 0, 
+  z: 0 
+};
+```
+
+```typescript Scale
+const scale: Vec3 = { x: 2, y: 1, z: 1 }; // Stretched along X
+```
+
+</CodeGroup>
+
+---
+
+## MaterialProps
+
+Defines the visual appearance of an object using PBR (Physically Based Rendering) properties.
+
+```typescript
+export interface MaterialProps {
+    color: string;
+    roughness: number;
+    metalness: number;
+    emissive?: string;
+    emissiveIntensity?: number;
+    opacity?: number;
+    transparent?: boolean;
+}
+```
+
+### Properties
+
+<ResponseField name="color" type="string" required>
+  Base color of the material in hex format (e.g., "#6366f1")
+</ResponseField>
+
+<ResponseField name="roughness" type="number" required>
+  Surface roughness from 0 (smooth/reflective) to 1 (rough/diffuse)
+</ResponseField>
+
+<ResponseField name="metalness" type="number" required>
+  Metallic property from 0 (dielectric) to 1 (metallic)
+</ResponseField>
+
+<ResponseField name="emissive" type="string">
+  Emissive (glow) color in hex format (e.g., "#ffffff")
+</ResponseField>
+
+<ResponseField name="emissiveIntensity" type="number">
+  Intensity of the emissive glow. Range typically 0-10
+</ResponseField>
+
+<ResponseField name="opacity" type="number">
+  Opacity level from 0 (fully transparent) to 1 (fully opaque). Requires `transparent: true`
+</ResponseField>
+
+<ResponseField name="transparent" type="boolean">
+  Whether the material supports transparency
+</ResponseField>
+
+### Usage Examples
+
+<CodeGroup>
+
+```typescript Glossy Plastic
+const plastic: MaterialProps = {
+  color: '#6366f1',
+  roughness: 0.4,
+  metalness: 0.1
+};
+```
+
+```typescript Metal
+const metal: MaterialProps = {
+  color: '#888888',
+  roughness: 0.2,
+  metalness: 0.9
+};
+```
+
+```typescript Glowing Material
+const glowing: MaterialProps = {
+  color: '#ffffff',
+  roughness: 0.5,
+  metalness: 0.0,
+  emissive: '#00ff00',
+  emissiveIntensity: 2.0
+};
+```
+
+```typescript Transparent Glass
+const glass: MaterialProps = {
+  color: '#ffffff',
+  roughness: 0.1,
+  metalness: 0.0,
+  opacity: 0.3,
+  transparent: true
+};
+```
+
+</CodeGroup>
+
+---
+
+## TransformMode
+
+Defines the active transform manipulation mode in the editor.
+
+```typescript
+export type TransformMode = 'translate' | 'rotate' | 'scale';
+```
+
+- `translate` - Move objects in 3D space
+- `rotate` - Rotate objects around their axes
+- `scale` - Resize objects along their axes

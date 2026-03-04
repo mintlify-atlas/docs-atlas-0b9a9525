@@ -1,0 +1,393 @@
+---
+title: 'Web3 Types'
+description: 'TypeScript types for Solana blockchain integration and game economy'
+---
+
+## Overview
+
+These types define the Web3 integration layer in G3Engine, including Solana tokens, NFTs, game economy configuration, and transaction tracking.
+
+## TokenInfo
+
+Represents a Solana token, including standard SPL tokens and Pump.fun tokens.
+
+```typescript
+export interface TokenInfo {
+    mint: string;
+    name: string;
+    symbol: string;
+    balance: number;
+    decimals: number;
+    imageUri?: string;
+    // Pump.fun specific
+    isPumpToken?: boolean;
+    bondingCurveComplete?: boolean;
+    priceInSol?: number;
+}
+```
+
+### Properties
+
+<ResponseField name="mint" type="string" required>
+  The token's mint address on Solana (base58 encoded public key)
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Full name of the token (e.g., "Solana", "USD Coin")
+</ResponseField>
+
+<ResponseField name="symbol" type="string" required>
+  Token symbol/ticker (e.g., "SOL", "USDC")
+</ResponseField>
+
+<ResponseField name="balance" type="number" required>
+  User's token balance in base units (before decimal adjustment)
+</ResponseField>
+
+<ResponseField name="decimals" type="number" required>
+  Number of decimal places for the token (typically 9 for SPL tokens)
+</ResponseField>
+
+<ResponseField name="imageUri" type="string">
+  URL to the token's logo/icon image
+</ResponseField>
+
+<Expandable title="Pump.fun Specific Fields">
+
+<ResponseField name="isPumpToken" type="boolean">
+  Whether this is a Pump.fun launched token
+</ResponseField>
+
+<ResponseField name="bondingCurveComplete" type="boolean">
+  For Pump.fun tokens, indicates if the bonding curve has completed and liquidity migrated to Raydium
+</ResponseField>
+
+<ResponseField name="priceInSol" type="number">
+  Current price of the token in SOL
+</ResponseField>
+
+</Expandable>
+
+### Usage Example
+
+```typescript
+const token: TokenInfo = {
+  mint: "So11111111111111111111111111111111111111112",
+  name: "Wrapped SOL",
+  symbol: "SOL",
+  balance: 1500000000, // 1.5 SOL with 9 decimals
+  decimals: 9,
+  imageUri: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png"
+};
+
+// Display balance with decimals
+const displayBalance = token.balance / Math.pow(10, token.decimals);
+console.log(`${displayBalance} ${token.symbol}`); // "1.5 SOL"
+```
+
+---
+
+## NFTInfo
+
+Represents a Solana NFT with metadata.
+
+```typescript
+export interface NFTInfo {
+    mint: string;
+    name: string;
+    imageUri: string;
+    collection?: string;
+    attributes?: { trait_type: string; value: string }[];
+}
+```
+
+### Properties
+
+<ResponseField name="mint" type="string" required>
+  The NFT's mint address on Solana (base58 encoded public key)
+</ResponseField>
+
+<ResponseField name="name" type="string" required>
+  Name of the NFT
+</ResponseField>
+
+<ResponseField name="imageUri" type="string" required>
+  URL to the NFT's image asset
+</ResponseField>
+
+<ResponseField name="collection" type="string">
+  Collection address or name that this NFT belongs to
+</ResponseField>
+
+<ResponseField name="attributes" type="array">
+  Array of trait attributes for the NFT
+  
+  <Expandable title="Attribute Object">
+    <ResponseField name="trait_type" type="string" required>
+      Name of the trait (e.g., "Background", "Hat", "Rarity")
+    </ResponseField>
+    
+    <ResponseField name="value" type="string" required>
+      Value of the trait (e.g., "Blue", "Crown", "Legendary")
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Usage Example
+
+```typescript
+const nft: NFTInfo = {
+  mint: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+  name: "SMB #1355",
+  imageUri: "https://arweave.net/example.png",
+  collection: "SMB Gen2",
+  attributes: [
+    { trait_type: "Background", value: "Blue" },
+    { trait_type: "Hat", value: "Crown" },
+    { trait_type: "Rarity", value: "Legendary" }
+  ]
+};
+```
+
+---
+
+## GameEconomyConfig
+
+Configuration for the in-game token economy system.
+
+```typescript
+export interface GameEconomyConfig {
+    rewardTokenMint: string | null;
+    rewardPerLevel: number;
+    tipJarEnabled: boolean;
+    itemPrices: { itemId: string; priceToken: string; amount: number }[];
+}
+```
+
+### Properties
+
+<ResponseField name="rewardTokenMint" type="string | null" required>
+  Mint address of the token used for player rewards, or `null` if no reward token is configured
+</ResponseField>
+
+<ResponseField name="rewardPerLevel" type="number" required>
+  Amount of reward tokens to give players per level completion (in base units)
+</ResponseField>
+
+<ResponseField name="tipJarEnabled" type="boolean" required>
+  Whether the tip jar feature is enabled, allowing players to tip the game creator
+</ResponseField>
+
+<ResponseField name="itemPrices" type="array" required>
+  Array of in-game items with their token prices
+  
+  <Expandable title="Item Price Object">
+    <ResponseField name="itemId" type="string" required>
+      Unique identifier for the in-game item
+    </ResponseField>
+    
+    <ResponseField name="priceToken" type="string" required>
+      Mint address of the token used to purchase this item
+    </ResponseField>
+    
+    <ResponseField name="amount" type="number" required>
+      Price amount in base units
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Usage Example
+
+```typescript
+const economyConfig: GameEconomyConfig = {
+  rewardTokenMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  rewardPerLevel: 1000000, // 1 USDC (6 decimals)
+  tipJarEnabled: true,
+  itemPrices: [
+    {
+      itemId: "sword_legendary",
+      priceToken: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      amount: 5000000 // 5 USDC
+    },
+    {
+      itemId: "health_potion",
+      priceToken: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      amount: 100000 // 0.1 USDC
+    }
+  ]
+};
+```
+
+---
+
+## Web3Transaction
+
+Tracks Solana transactions performed within the application.
+
+```typescript
+export interface Web3Transaction {
+    id: string;
+    type: 'token_launch' | 'buy' | 'sell' | 'mint_nft' | 'transfer' | 'airdrop';
+    signature: string;
+    status: 'pending' | 'confirmed' | 'failed';
+    description: string;
+    timestamp: number;
+}
+```
+
+### Properties
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for this transaction record (UUID)
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Type of transaction:
+  - `token_launch` - Token creation/launch on Pump.fun
+  - `buy` - Token purchase
+  - `sell` - Token sale
+  - `mint_nft` - NFT minting
+  - `transfer` - Token or NFT transfer
+  - `airdrop` - Airdrop claim
+</ResponseField>
+
+<ResponseField name="signature" type="string" required>
+  Solana transaction signature (base58 encoded)
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current status of the transaction:
+  - `pending` - Submitted but not yet confirmed
+  - `confirmed` - Successfully confirmed on-chain
+  - `failed` - Transaction failed
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Human-readable description of the transaction (e.g., "Bought 100 MYTOKEN")
+</ResponseField>
+
+<ResponseField name="timestamp" type="number" required>
+  Unix timestamp (milliseconds) when the transaction was created
+</ResponseField>
+
+### Usage Example
+
+```typescript
+const transaction: Web3Transaction = {
+  id: "550e8400-e29b-41d4-a716-446655440000",
+  type: "buy",
+  signature: "5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW",
+  status: "confirmed",
+  description: "Bought 100 MYTOKEN for 0.5 SOL",
+  timestamp: Date.now()
+};
+
+// Format for display
+const date = new Date(transaction.timestamp).toLocaleString();
+console.log(`[${transaction.status.toUpperCase()}] ${transaction.description}`);
+console.log(`Signature: ${transaction.signature}`);
+```
+
+---
+
+## SolanaNetwork
+
+Defines the available Solana network environments.
+
+```typescript
+export type SolanaNetwork = 'devnet' | 'mainnet-beta';
+```
+
+- `devnet` - Solana's development/test network
+- `mainnet-beta` - Solana's production network
+
+### Usage Example
+
+```typescript
+import { useWeb3Store } from '@/store/web3Store';
+
+const setNetwork = useWeb3Store((state) => state.setNetwork);
+
+// Switch to mainnet
+setNetwork('mainnet-beta');
+
+// Switch to devnet for testing
+setNetwork('devnet');
+```
+
+---
+
+## Integration Examples
+
+### Fetching User Tokens
+
+```typescript
+import { useWeb3Store } from '@/store/web3Store';
+import type { TokenInfo } from '@/store/web3Store';
+
+const { walletAddress, setTokens } = useWeb3Store();
+
+async function fetchUserTokens() {
+  if (!walletAddress) return;
+  
+  // Fetch tokens from Solana (example)
+  const response = await fetch(`/api/tokens/${walletAddress}`);
+  const tokens: TokenInfo[] = await response.json();
+  
+  setTokens(tokens);
+}
+```
+
+### Recording a Transaction
+
+```typescript
+import { useWeb3Store } from '@/store/web3Store';
+import type { Web3Transaction } from '@/store/web3Store';
+import { v4 as uuidv4 } from 'uuid';
+
+const addTransaction = useWeb3Store((state) => state.addTransaction);
+
+async function buyToken(amount: number) {
+  const txId = uuidv4();
+  
+  // Create pending transaction
+  const tx: Web3Transaction = {
+    id: txId,
+    type: 'buy',
+    signature: '', // Will be filled after sending
+    status: 'pending',
+    description: `Buying ${amount} tokens`,
+    timestamp: Date.now()
+  };
+  
+  addTransaction(tx);
+  
+  // Send transaction...
+  // Then update with signature and status
+}
+```
+
+### Configuring Game Economy
+
+```typescript
+import { useWeb3Store } from '@/store/web3Store';
+
+const updateEconomy = useWeb3Store((state) => state.updateEconomy);
+
+// Set reward token
+updateEconomy({
+  rewardTokenMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  rewardPerLevel: 1000000 // 1 USDC per level
+});
+
+// Add item pricing
+updateEconomy({
+  itemPrices: [
+    {
+      itemId: "power_up",
+      priceToken: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      amount: 500000 // 0.5 USDC
+    }
+  ]
+});
+```
