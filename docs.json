@@ -67,8 +67,11 @@
             "group": "Core API",
             "pages": [
               "api/editor-store",
+              "api/ai-store",
+              "api/project-store",
               "api/scene-serializer",
               "api/script-compiler",
+              "api/game-generator",
               "api/web3-runtime"
             ]
           },
@@ -76,6 +79,7 @@
             "group": "Types",
             "pages": [
               "api/types/scene-objects",
+              "api/types/2d-types",
               "api/types/materials",
               "api/types/web3-types"
             ]

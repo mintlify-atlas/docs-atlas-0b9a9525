@@ -1,0 +1,248 @@
+---
+title: AI store
+description: State management for the AI assistant chat interface
+---
+
+The `useAIStore` hook manages the AI assistant panel, chat history, and API key configuration. This store enables the AI-powered game generation feature where users can describe scenes in natural language.
+
+## State interface
+
+```typescript
+interface AIState {
+  messages: ChatMessage[];
+  isLoading: boolean;
+  error: string | null;
+  isOpen: boolean;
+  apiKey: string;
+
+  // Actions
+  addMessage: (role: ChatMessage['role'], content: string) => void;
+  setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
+  toggleOpen: () => void;
+  setOpen: (open: boolean) => void;
+  clearChat: () => void;
+  setApiKey: (key: string) => void;
+  updateLastAssistantMessage: (content: string) => void;
+}
+```
+
+## Types
+
+### ChatMessage
+
+```typescript
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: number;
+  isGenerating?: boolean; // true when AI is building game objects
+}
+```
+
+<ParamField path="id" type="string" required>
+  Unique message identifier (UUID)
+</ParamField>
+
+<ParamField path="role" type="'user' | 'assistant' | 'system'" required>
+  The role of the message sender
+</ParamField>
+
+<ParamField path="content" type="string" required>
+  The message text content
+</ParamField>
+
+<ParamField path="timestamp" type="number" required>
+  Unix timestamp when the message was created
+</ParamField>
+
+<ParamField path="isGenerating" type="boolean">
+  Flag indicating the AI is actively generating game objects from this message
+</ParamField>
+
+## State properties
+
+<ResponseField name="messages" type="ChatMessage[]">
+  Array of all chat messages in chronological order
+</ResponseField>
+
+<ResponseField name="isLoading" type="boolean">
+  Whether the AI is currently processing a request
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the last AI request failed
+</ResponseField>
+
+<ResponseField name="isOpen" type="boolean">
+  Whether the AI chat panel is currently visible
+</ResponseField>
+
+<ResponseField name="apiKey" type="string">
+  User's API key for AI requests (stored in localStorage)
+</ResponseField>
+
+## Actions
+
+### addMessage
+
+Add a new message to the chat history.
+
+```typescript
+addMessage(role: 'user' | 'assistant' | 'system', content: string): void
+```
+
+<ParamField path="role" type="string" required>
+  The role of the message sender
+</ParamField>
+
+<ParamField path="content" type="string" required>
+  The message content
+</ParamField>
+
+**Example:**
+
+```typescript
+const aiStore = useAIStore();
+
+// Add user message
+aiStore.addMessage('user', 'Create a platformer with 3 platforms');
+
+// Add assistant response
+aiStore.addMessage('assistant', 'I created three platforms for you.');
+```
+
+### setLoading
+
+Set the loading state while waiting for AI response.
+
+```typescript
+setLoading(loading: boolean): void
+```
+
+### setError
+
+Set or clear error messages.
+
+```typescript
+setError(error: string | null): void
+```
+
+### toggleOpen / setOpen
+
+Control the visibility of the AI chat panel.
+
+```typescript
+toggleOpen(): void
+setOpen(open: boolean): void
+```
+
+**Example:**
+
+```typescript
+// Toggle panel visibility
+aiStore.toggleOpen();
+
+// Explicitly show panel
+aiStore.setOpen(true);
+```
+
+### clearChat
+
+Clear all messages from the chat history.
+
+```typescript
+clearChat(): void
+```
+
+### setApiKey
+
+Update the user's API key and persist to localStorage.
+
+```typescript
+setApiKey(key: string): void
+```
+
+**Example:**
+
+```typescript
+aiStore.setApiKey('sk-...');
+```
+
+### updateLastAssistantMessage
+
+Update the content of the most recent assistant message (for streaming responses).
+
+```typescript
+updateLastAssistantMessage(content: string): void
+```
+
+## Usage example
+
+```typescript
+import { useAIStore } from '@/store/aiStore';
+
+function AIChatPanel() {
+  const { messages, isLoading, isOpen, addMessage, setLoading } = useAIStore();
+
+  const handleSend = async (userInput: string) => {
+    // Add user message
+    addMessage('user', userInput);
+    
+    setLoading(true);
+    
+    try {
+      // Call AI API
+      const response = await fetch('/api/ai', {
+        method: 'POST',
+        body: JSON.stringify({ message: userInput }),
+      });
+      
+      const data = await response.json();
+      
+      // Add AI response
+      addMessage('assistant', data.message);
+    } catch (error) {
+      addMessage('system', 'Failed to get AI response');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      {messages.map((msg) => (
+        <div key={msg.id}>
+          <strong>{msg.role}:</strong> {msg.content}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Integration with game generator
+
+The AI store works with the [game generator](/api/game-generator) to parse AI responses and execute game commands:
+
+```typescript
+import { useAIStore } from '@/store/aiStore';
+import { parseAIResponse, executeCommands } from '@/lib/gameGenerator';
+
+// After receiving AI response
+const aiResponse = await fetchAI(userInput);
+const { commands, plainText } = parseAIResponse(aiResponse);
+
+// Execute the commands
+const log = executeCommands(commands);
+
+// Add assistant message with execution log
+addMessage('assistant', plainText + '\n\n' + log.join('\n'));
+```
+
+## See also
+
+- [Game generator API](/api/game-generator) - AI command parser and executor
+- [Editor store](/api/editor-store) - 3D scene state management
+- [AI chat panel component](https://github.com/harshitsiwach/g3engine/blob/main/app/src/components/ai/AIChatPanel.tsx)
