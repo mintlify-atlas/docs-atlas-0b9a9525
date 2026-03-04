@@ -1,0 +1,102 @@
+{
+  "projectType": "saas",
+  "projectName": "G3Engine",
+  "projectDescription": "A zero-code, browser-based 2D/3D game engine with integrated Web3 wallet support for building and deploying interactive games to social platforms.",
+  "theme": "palm",
+  "primaryColor": "#8b5cf6",
+  "lightColor": "#a78bfa",
+  "darkColor": "#7c3aed",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "installation"]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/3d-editor",
+              "features/2d-editor",
+              "features/visual-scripting",
+              "features/asset-library",
+              "features/web3-integration"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/creating-your-first-game",
+              "guides/3d-scene-setup",
+              "guides/2d-game-creation",
+              "guides/adding-interactivity",
+              "guides/web3-wallet-setup",
+              "guides/publishing-games"
+            ]
+          },
+          {
+            "group": "Web3",
+            "pages": [
+              "web3/overview",
+              "web3/solana-integration",
+              "web3/evm-integration",
+              "web3/token-management",
+              "web3/nft-support"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/editor-store",
+              "api/scene-serializer",
+              "api/script-compiler",
+              "api/web3-runtime"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types/scene-objects",
+              "api/types/materials",
+              "api/types/web3-types"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Browser-based 2D & 3D game editor",
+    "Zero-code visual scripting system",
+    "Integrated Solana & EVM wallet support",
+    "Drag-and-drop asset library",
+    "Real-time preview and play testing",
+    "Scene serialization and export",
+    "Web3 token and NFT management",
+    "Social platform deployment (Twitter, Telegram)",
+    "React Three Fiber powered 3D rendering",
+    "Multi-chain Web3 integration"
+  ],
+  "publicApiSurface": [
+    "useEditorStore - Main editor state management",
+    "useEditor2DStore - 2D editor state management",
+    "useWeb3Store - Web3 wallet and asset state",
+    "useAIStore - AI assistant integration",
+    "useProjectStore - Project management",
+    "exportScene() - Scene serialization",
+    "importScene() - Scene deserialization",
+    "downloadSceneAsJSON() - Export to JSON",
+    "SceneObject - 3D object types",
+    "MaterialProps - Material properties",
+    "TokenInfo - Web3 token data",
+    "NFTInfo - NFT metadata",
+    "GameEconomyConfig - Game economy settings"
+  ]
+}
